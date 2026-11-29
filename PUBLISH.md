@@ -57,7 +57,7 @@ In Codex, the pointer block is in `~/.codex/AGENTS.md` and the full skill is und
 ./scripts/install-smoke.sh           # install / reinstall / uninstall
 ```
 
-All must exit **0**. Do not tag or push a release if any fail.
+All must exit **0**. Do not tag or push a release if any fail. This same gate runs automatically in CI (`.github/workflows/release-gate.yml`) on every push and PR.
 
 Version must match across:
 

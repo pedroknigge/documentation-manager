@@ -1,0 +1,30 @@
+# Release gate — runs the same pre-release checks PUBLISH.md requires, on every push/PR.
+# Exists because the test suite is the only thing that catches layout drift:
+# twice in this repo's history a broken or drifted baseline went unnoticed
+# (v2.5.x failing suite; docs-audit gate path after the scripts move).
+# Air-gapped: no network beyond checkout.
+name: release-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: release-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: validate + hardening + install smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate skill (chains test-skill-hardening.sh)
+        run: bash scripts/validate-skill.sh
+
+      - name: Install smoke (install / reinstall / uninstall)
+        run: bash scripts/install-smoke.sh
