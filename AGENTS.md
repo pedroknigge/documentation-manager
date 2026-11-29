@@ -40,9 +40,13 @@ documentation-manager/          ← this git root (skill development)
 3. Keep install paths, `PUBLISH.md`, and `README.md` aligned when the package surface changes.
 4. Run `./scripts/validate-skill.sh` after structural or content changes to the skill tree.
 5. Do **not** auto-commit or auto-push.
-6. Write skill body / ecosystem-facing docs in **English** (ecosystem compatibility). User-facing generated content from the skill follows the **user’s language** when the skill runs on a target project.
-7. If asked to “document this project” **inside this repo**, clarify first: document the **skill package** (meta), or only change skill templates — do not invent a fake product vision for an app that does not exist.
+6. Write skill body / ecosystem-facing docs in **English** (ecosystem compatibility). User-facing generated content from the skill follows the **user's language** when the skill runs on a target project.
+7. If asked to "document this project" **inside this repo**, clarify first: document the **skill package** (meta), or only change skill templates — do not invent a fake product vision for an app that does not exist.
 8. Strategic direction for *this* package lives in [docs/roadmap.md](docs/roadmap.md) and [docs/plans/](docs/plans/). Do not invent a fake product roadmap for a consumer app.
+
+## Release cadence (locked, v2.6.0)
+
+The release process must stay lighter than the change. **No PR for data rows:** dogfood/telemetry rows (`docs/sales-stats.json`) and trivial content updates land as **direct commits to `main`** — no PR, no review ceremony, no version bump, no CHANGELOG entry. **Version bumps only on behavior change:** a new semver (minor or patch) exists only when the skill's behavior for consumers changes; the CHANGELOG records it in **one entry per version**. **No per-batch disclaimers** ("not a new major", "glance version") — if that caveat matters, the version was wrong.
 
 ## Navigation
 
