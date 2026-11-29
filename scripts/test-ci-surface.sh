@@ -319,8 +319,11 @@ git -C "$e2e" init -q
 [[ "$(bash "$CI" detect "$e2e")" == "surface=vercel" ]] || fail "e2e detect should be vercel"
 
 build_cmd="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["buildCommand"])' "$e2e/vercel.json")"
+# NOTE: plain `bash -c`, not `bash -lc` — a login shell would reset PATH via
+# /etc/profile and resolve `bash` to /bin/bash 3.2 on macOS, failing the gate
+# for environment reasons instead of behavior reasons (see audit-claims.sh guard).
 fail_rc=0
-( cd "$e2e/packages/web" && bash -lc "$build_cmd" ) >"$e2e/fail-build.out" 2>"$e2e/fail-build.err" || fail_rc=$?
+( cd "$e2e/packages/web" && bash -c "$build_cmd" ) >"$e2e/fail-build.out" 2>"$e2e/fail-build.err" || fail_rc=$?
 [[ "$fail_rc" -ne 0 ]] || fail "failing matrix must make buildCommand exit non-zero"
 [[ ! -f "$e2e/build-stamp" ]] || fail "framework build ran after a failing audit"
 
@@ -331,7 +334,7 @@ fail_read="$(bash "$CI" read --fixture "$fail_plane" "$e2e")"
 
 cp "$ROOT/scripts/fixtures/claims-pass/docs/audit/claims-matrix.md" "$e2e/docs/audit/claims-matrix.md"
 pass_rc=0
-( cd "$e2e/packages/web" && bash -lc "$build_cmd" ) >"$e2e/pass-build.out" 2>"$e2e/pass-build.err" || pass_rc=$?
+( cd "$e2e/packages/web" && bash -c "$build_cmd" ) >"$e2e/pass-build.out" 2>"$e2e/pass-build.err" || pass_rc=$?
 [[ "$pass_rc" -eq 0 ]] || fail "passing matrix must let buildCommand exit 0, got $pass_rc"
 [[ "$(cat "$e2e/build-stamp")" == "FRAMEWORK_BUILD_RAN" ]] || fail "framework build did not run after a passing audit"
 

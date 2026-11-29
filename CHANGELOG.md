@@ -6,6 +6,16 @@ Format: keep entries scannable. Versions follow semver for the skill package (`S
 
 ## [Unreleased]
 
+## [2.6.0] — 2026-11-28
+
+### Changed (context + verification, one restructure)
+
+- **SKILL.md −61% bytes (44KB → 17KB) and modes.md −49% lines (1437 → 737).** Hot context per run drops ~45%: all 34 numbered rules collapsed to 13 invariants; every opt-in feature (bridges, dashboard, team, go/no-go, provenance) kept as behavior but routed out of the always-loaded body.
+- **validate-skill.sh no longer forces the release parade into SKILL.md**: removed the 30 version-string greps ("2.5.13"…"2.5.24"); release history lives in CHANGELOG only.
+- **audit-claims.sh bash-4 guard** with an actionable message (associative arrays break cryptically on macOS /bin/bash 3.2).
+- **test-ci-surface.sh** runs the buildCommand with `bash -c` (login shell poisoned PATH and resolved bash 3.2).
+- **survey-heuristics duplicate-README check** made filesystem-agnostic (case-insensitive count instead of a case-sensitive `[[ -f ]]` that can never pass on APFS).
+
 ## [2.5.30] — 2026-11-27
 
 Internal de-duplication only. **No behavior change**; test files untouched. **Not** a new major; **not** a Knowledge OS leap.

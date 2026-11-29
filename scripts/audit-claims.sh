@@ -1,6 +1,16 @@
 #!/usr/bin/env bash
 # audit-claims.sh — local/air-gapped structural gate for living claims / audit matrix (v0)
 #
+# Runtime guard: this script uses bash-4+ features (associative arrays, [[ -v ]]).
+# macOS ships bash 3.2 — fail fast with an actionable message instead of a
+# cryptic "conditional binary operator expected" deep inside the run.
+if ((BASH_VERSINFO[0] < 4)); then
+  echo "audit-claims.sh: bash >= 4 required (associative arrays); running bash ${BASH_VERSION%.*}." >&2
+  echo "  Re-run with a newer bash: macOS 'brew install bash' + PATH, or run under Linux/CI." >&2
+  exit 1
+fi
+
+#
 # Parses docs/audit/claims-matrix.md (or --matrix PATH). Fails only on
 # **critical** + **Contradicted**. No network. Graceful when matrix absent.
 #

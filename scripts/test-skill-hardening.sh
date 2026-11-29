@@ -372,7 +372,11 @@ if grep -E -q '\b(curl|wget|nc)\b|https?://' "$SURVEY"; then
   fail "survey-docs.sh must not use network tools or URLs"
 fi
 [[ -f "$SURVFIX/Readme.md" ]] || fail "survey-heuristics missing CapCase Readme.md"
-[[ ! -f "$SURVFIX/README.md" ]] || fail "survey-heuristics must not also have README.md"
+# Case-insensitive filesystems (macOS APFS) map README.md and Readme.md to the
+# same file, so a plain [[ -f README.md ]] check can never distinguish duplicates.
+# Count case-insensitive readme names instead: >1 means a real duplicate pair
+# (only possible on case-sensitive FS); <=1 preserves the fixture's intent.
+[[ "$(ls -1 "$SURVFIX" | grep -ic '^readme\.md$')" -le 1 ]] || fail "survey-heuristics must not also have a duplicate-case README.md"
 [[ -f "$SURVFIX/src/TableHeadRenderer.tsx" ]] || fail "survey-heuristics missing TableHeadRenderer.tsx"
 [[ -f "$SURVFIX/examples/Button.md" ]] || fail "survey-heuristics missing examples/Button.md"
 readme_out=$(bash "$SURVEY" --readme "$SURVFIX")

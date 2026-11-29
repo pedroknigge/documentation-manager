@@ -114,38 +114,11 @@ for concept in \
   "Implementation bridge" \
   "Knowledge dashboard" \
   "Skill hardening" \
-  "v2.0" \
-  "2.0.0" \
   "Polyglot stack detection" \
-  "2.1.0" \
   "Monorepo hubs" \
-  "2.2.0" \
   "Team governance" \
-  "2.3.0" \
   "docs/team" \
-  "2.4.0" \
   "Living claims" \
-  "2.5.0" \
-  "2.5.4" \
-  "2.5.5" \
-  "2.5.6" \
-  "2.5.8" \
-  "2.5.9" \
-  "2.5.10" \
-  "2.5.11" \
-  "2.5.12" \
-  "2.5.13" \
-  "2.5.14" \
-  "2.5.15" \
-  "2.5.16" \
-  "2.5.17" \
-  "2.5.18" \
-  "2.5.19" \
-  "2.5.20" \
-  "2.5.21" \
-  "2.5.22" \
-  "2.5.23" \
-  "2.5.24" \
   "Go/no-go" \
   "§2 Mínimo" \
   "production-harden" \
@@ -176,7 +149,7 @@ for concept in \
 do
   grep -F -q -- "$concept" "$SKILL_FILE" || fail "Missing concept in SKILL.md: $concept"
 done
-ok "core concepts present (… team 2.3.0, bridge 2.4.0, living-claims 2.5.0, go/no-go 2.5.4, current 2.5.24, §2 Mínimo + production-harden DoD + Sólido states/transitions + Cold-agent readable + Plans layout + Provenance grouping + Vibe-proof-auditor bridge + Pstack plan bridge + Vercel CI surface)"
+ok "core concepts present (invariants: team + bridge + living-claims + go/no-go + §2 Mínimo + production-harden DoD + Sólido states/transitions + Cold-agent readable + Plans layout + Provenance grouping + Vibe-proof-auditor bridge + Pstack plan bridge + Vercel CI surface). Release history lives in CHANGELOG, not in SKILL.md."
 
 MODES="$SKILL_DIR/references/modes.md"
 for concept in \
