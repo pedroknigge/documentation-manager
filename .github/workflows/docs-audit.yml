@@ -28,4 +28,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Run air-gapped claims audit
-        run: bash scripts/audit-claims.sh .
+        run: |
+          # Resolve the gate in either layout: this repo (skill tree) or a
+          # consumer repo that copied audit-claims.sh into scripts/.
+          if [[ -f skills/documentation-manager/scripts/audit-claims.sh ]]; then
+            bash skills/documentation-manager/scripts/audit-claims.sh .
+          else
+            bash scripts/audit-claims.sh .
+          fi
