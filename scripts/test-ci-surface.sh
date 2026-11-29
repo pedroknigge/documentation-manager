@@ -3,10 +3,10 @@
 set -euo pipefail
 
 ROOT="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CI="$ROOT/scripts/ci-surface.sh"
+CI="$ROOT/skills/documentation-manager/scripts/ci-surface.sh"
 FIX="$ROOT/scripts/fixtures/ci-surface"
 VERCEL_FIX="$ROOT/scripts/fixtures/vercel-no-actions"
-AUDIT="$ROOT/scripts/audit-claims.sh"
+AUDIT="$ROOT/skills/documentation-manager/scripts/audit-claims.sh"
 FAILS=0
 
 fail() { echo "FAIL: $*" >&2; FAILS=$((FAILS + 1)); }

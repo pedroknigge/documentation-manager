@@ -72,7 +72,7 @@ ok "python-thin-repo shape"
 ok "go-thin-repo shape"
 
 # ─── detect-stack.sh drives real fixtures (shipped entry point) ─────────────
-DETECT="$ROOT/scripts/detect-stack.sh"
+DETECT="$ROOT/skills/documentation-manager/scripts/detect-stack.sh"
 [[ -f "$DETECT" ]] || fail "missing scripts/detect-stack.sh"
 chmod +x "$DETECT" 2>/dev/null || true
 node_out=$(bash "$DETECT" "$FIX/thin-repo")
@@ -149,8 +149,8 @@ ok "detect-stack.sh on node + python + go fixtures (+ go.work workspace + negati
 ok "monorepo-thin shape"
 
 # ─── detect-packages.sh drives monorepo fixture (shipped entry point) ───────
-DPKG="$ROOT/scripts/detect-packages.sh"
-[[ -f "$DPKG" ]] || fail "missing scripts/detect-packages.sh"
+DPKG="$ROOT/skills/documentation-manager/scripts/detect-packages.sh"
+[[ -f "$DPKG" ]] || fail "missing skill-tree scripts/detect-packages.sh"
 chmod +x "$DPKG" 2>/dev/null || true
 pkg_out=$(bash "$DPKG" "$FIX/monorepo-thin")
 echo "$pkg_out" | grep -qx "packages/api" || fail "detect-packages expected packages/api, got: $pkg_out"
@@ -364,7 +364,7 @@ rm -f "$_mix_err"
 ok "detect-stack + detect-packages JVM roots (gradle + maven gap, skipped probe, module list)"
 
 # ─── survey-docs.sh cold-start heuristics (issue #11) ────────────────────────
-SURVEY="$ROOT/scripts/survey-docs.sh"
+SURVEY="$ROOT/skills/documentation-manager/scripts/survey-docs.sh"
 SURVFIX="$FIX/survey-heuristics"
 [[ -f "$SURVEY" ]] || fail "missing scripts/survey-docs.sh"
 chmod +x "$SURVEY" 2>/dev/null || true
@@ -446,7 +446,7 @@ done < <(grep -oE 'references/[a-zA-Z0-9._-]+\.md' "$SKILL_FILE" | sort -u)
 ok "SKILL.md references/*.md links resolve"
 
 # ─── Dashboard generator against mature fixture ──────────────────────────────
-GEN="$ROOT/scripts/generate-docs-dashboard.sh"
+GEN="$ROOT/skills/documentation-manager/scripts/generate-docs-dashboard.sh"
 if [[ -x "$GEN" || -f "$GEN" ]]; then
   chmod +x "$GEN" 2>/dev/null || true
   OUT="$FIX/mature-repo/docs/audit/generated/dashboard.html"
@@ -466,22 +466,22 @@ else
   fail "generate-docs-dashboard.sh missing"
 fi
 
-# ─── install.sh ships required remote refs (hardening regression) ────────────
-for ref in plan-template.md arkgate-bridge.md implementation-bridge.md knowledge-dashboard.md \
-  team-governance.md team-owners-template.md team-approval-notes-template.md \
-  living-claims.md vercel-ci.md go-nogo-template.md prototype-to-production.md vibe-proof-bridge.md pstack-bridge.md; do
-  grep -q "$ref" "$ROOT/install.sh" || fail "install.sh remote list missing $ref"
+# ─── install.sh installs the WHOLE skill tree (hardening regression) ─────────
+# Since v2.6.0 install.sh mirrors skills/documentation-manager/ recursively
+# (SKILL.md + references/ + scripts/) — no per-file lists to drift.
+for token in "SKILL_REL" "rsync" "--uninstall"; do
+  grep -qF -- "$token" "$ROOT/install.sh" || fail "install.sh missing whole-tree install token: $token"
 done
 grep -q "template-telemetry.md" "$ROOT/install.sh" \
   && fail "install.sh must not fetch withdrawn template-telemetry.md"
-ok "install.sh remote reference list includes v1.3–2.5 skill refs (telemetry withdrawn)"
+ok "install.sh whole-tree install (skill ships its own references + scripts; telemetry withdrawn)"
 
-# ─── install.sh ships skill-runtime scripts (local + raw) ───────────────────
+# ─── install.sh + skill tree ship the runtime scripts (single source) ───────
 for script in audit-claims.sh detect-stack.sh detect-packages.sh survey-docs.sh \
   generate-docs-dashboard.sh; do
-  grep -q "$script" "$ROOT/install.sh" || fail "install.sh runtime list missing $script"
+  [[ -f "$SKILL_DIR/scripts/$script" ]] || fail "skill tree missing runtime script $script"
 done
-ok "install.sh ships audit-claims + discovery helpers + dashboard"
+ok "runtime CLI ships inside the skill tree (npx included; install.sh mirrors the whole tree)"
 
 # ─── Discovery procedure present ─────────────────────────────────────────────
 DISC="$SKILL_DIR/references/skill-discovery.md"
@@ -490,13 +490,11 @@ grep -q "upgrade" "$DISC" || fail "skill-discovery missing upgrade guidance"
 grep -q "version" "$DISC" || fail "skill-discovery missing version detection"
 grep -q "Skill-runtime scripts" "$DISC" \
   || fail "skill-discovery missing Skill-runtime scripts (install path convention)"
-# Sync order honesty — npx replaces the skill dir and wipes scripts/
-grep -F -q "npx first" "$DISC" \
-  || fail "skill-discovery missing npx-first sync order"
-grep -F -q "wipes" "$DISC" \
-  || fail "skill-discovery missing wipe-risk language"
-grep -F -q "npx first" "$ROOT/README.md" \
-  || fail "README missing npx-first sync order"
+# Single-source install: the skill tree ships its own scripts (no wipe order)
+grep -q "no scripts/ wipe" "$DISC" \
+  || fail "skill-discovery missing single-source no-wipe language"
+grep -q "wipe order" "$ROOT/README.md" \
+  || fail "README missing single-source no-wipe language"
 if grep -F -q 'or `npx skills add pedroknigge/documentation-manager -y` (idempotent)' "$ROOT/README.md"; then
   fail "README Upgrade still claims install.sh or npx is interchangeable/idempotent"
 fi
@@ -613,6 +611,8 @@ ok "team governance anchors (templates + modes + SKILL + QC + hub)"
   || fail "template-telemetry.md must stay withdrawn from skill tree"
 [[ ! -f "$ROOT/scripts/template-telemetry.sh" ]] \
   || fail "template-telemetry.sh must stay withdrawn"
+[[ ! -f "$SKILL_DIR/scripts/template-telemetry.sh" ]] \
+  || fail "template-telemetry.sh must stay withdrawn from the skill tree"
 grep -F -q "Template telemetry" "$MODES" \
   && fail "modes.md must not keep a Template telemetry procedure"
 grep -F -q "Template telemetry" "$SKILL_FILE" \
@@ -647,7 +647,7 @@ grep -q "Shipped" "$ROOT/docs/plans/phase-2-bridge/README.md" \
 ok "adoption matrix + CHANGELOG + feature packs (incl. withdrawn telemetry + living-claims + go-nogo)"
 
 # ─── Living claims CI audit entrypoint + fixtures (Knowledge OS first increment) ─
-AUDIT="$ROOT/scripts/audit-claims.sh"
+AUDIT="$ROOT/skills/documentation-manager/scripts/audit-claims.sh"
 [[ -f "$AUDIT" ]] || fail "missing scripts/audit-claims.sh"
 chmod +x "$AUDIT" 2>/dev/null || true
 if grep -E -q '\b(curl|wget|nc)\b|https?://' "$AUDIT"; then

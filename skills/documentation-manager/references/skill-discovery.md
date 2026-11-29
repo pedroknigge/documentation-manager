@@ -22,52 +22,43 @@ Documentation Manager: installed | version: <x.y.z> | path: <skill dir>
 2. Compare to package source (this repo / GitHub `pedroknigge/documentation-manager` / README badge).  
 3. If local **&lt;** published: suggest reinstall — do **not** overwrite without user OK.
 
-Upgrade (user-approved). **If you use both: npx first → then `./install.sh`.**
-
-`npx skills add` replaces the whole skill folder with SKILL.md + references only. That **wipes** the helper scripts classic `install.sh` just put in `scripts/` (audit-claims, detect-stack, and friends). Running npx last is the dangerous order.
+Upgrade (user-approved). One install story since v2.6.0 — the runtime CLI lives **inside** the skill tree, so `npx` ships it and there is no scripts/ wipe:
 
 ```bash
-# 1) refresh SKILL.md + references
 npx skills add pedroknigge/documentation-manager -y
-# 2) put the helper scripts back (required after npx)
+# optional: mirror the same tree to extra agent homes (Gemini / Antigravity / Grok)
 ./install.sh
 # same as: curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
-
-# global npx still needs step 2 after
-npx skills add pedroknigge/documentation-manager -g -y
-./install.sh
 ```
 
-`install.sh` by itself is idempotent (see `scripts/install-smoke.sh`). Mixing the two is **not** — always finish with `install.sh`.
+`install.sh` is idempotent and order-safe with npx (see `scripts/install-smoke.sh`). It no longer carries per-file copy lists — it mirrors the one skill folder.
 
 ---
 
 ## Skill-runtime scripts
 
-Package-root `scripts/` is the **SSOT**. `install.sh` (local clone **and** raw GitHub curl) copies a **runtime subset** into the installed skill:
+**SSOT: `skills/documentation-manager/scripts/` inside the skill tree** (shipped by `npx skills add`, mirrored by `install.sh`). Same relative path in every install:
 
 `<skill-dir>/scripts/` — e.g. `~/.claude/skills/documentation-manager/scripts/`
 
-| Script | Role | On install |
-|--------|------|------------|
-| `audit-claims.sh` | Living-claims gate + change-set helpers | **Required** |
-| `ci-surface.sh` | Detect/read docs-audit CI surface (Actions and/or Vercel) | **Required** |
-| `detect-stack.sh` | Polyglot | Prefer |
-| `detect-packages.sh` | Monorepo | Prefer |
-| `survey-docs.sh` | Cold-start survey | Prefer |
-| `generate-docs-dashboard.sh` | HTML view | Kept |
+| Script | Role |
+|--------|------|
+| `audit-claims.sh` | Living-claims gate + change-set helpers |
+| `ci-surface.sh` | Detect/read docs-audit CI surface (Actions and/or Vercel) |
+| `detect-stack.sh` | Polyglot |
+| `detect-packages.sh` | Monorepo |
+| `survey-docs.sh` | Cold-start survey |
+| `generate-docs-dashboard.sh` | HTML view |
 
 **Where agents run them:** the **installed skill** `scripts/`. Pass the consumer repo as the root argument.
 
 `./scripts/<name>` in modes is shorthand. Resolve:
 
-1. Installed skill `…/documentation-manager/scripts/<name>` (what `install.sh` ships)
+1. Installed skill `…/documentation-manager/scripts/<name>`
 2. Else consumer-repo `./scripts/<name>` if present (opt-in **CI** copy — `docs-audit.yml` or a Vercel `buildCommand` needs a local `audit-claims.sh`)
-3. Else follow the procedure by hand, or re-run `install.sh`
+3. Else follow the procedure by hand, or reinstall
 
-**Not an install story:** auto-copy into every consumer repo. Maintainer-only scripts (`validate-skill.sh`, hardening, smoke, fixtures) stay at package root.
-
-`npx skills add` copies `skills/documentation-manager/` (SKILL + references) only and **replaces** the skill directory. Always run classic `install.sh` **after** npx (**npx first** → then install). Never treat them as interchangeable.
+**Not an install story:** auto-copy into every consumer repo. Maintainer-only scripts (`validate-skill.sh`, hardening, smoke, fixtures) stay at package root `scripts/`.
 
 ---
 

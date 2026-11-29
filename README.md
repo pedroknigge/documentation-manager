@@ -62,13 +62,13 @@ Works with **Claude Code**, **Grok Build**, **Codex**, **Cursor**, and any host 
 
 ## Install
 
-**One command. Ready in seconds.**
+**One command. Everything included** — since v2.6.0 the runtime CLI (`audit-claims.sh`, `ci-surface.sh`, `detect-stack.sh` and friends) lives **inside** the skill tree, so `npx` ships it. No wipe order to remember.
 
 ```bash
 npx skills add pedroknigge/documentation-manager
 ```
 
-Need the helper scripts too (`audit-claims.sh` and friends)? Run the classic installer **after** npx — not before. `npx` replaces the skill folder and **wipes** those scripts. Classic `install.sh` writes `~/.gemini/skills/` when `gemini` or `~/.gemini` is present (also `~/.gemini/config/skills/` and `~/.gemini/antigravity/skills/` if those parents already exist).
+Optional: the classic installer mirrors the same tree to extra agent homes (`~/.gemini/skills/`, plus `~/.gemini/config/skills/` and `~/.gemini/antigravity/skills/` when present, `~/.grok/skills/`, Codex pointer) and uninstalls cleanly. It is order-safe with npx.
 
 <details>
 <summary><strong>More install options</strong></summary>
@@ -87,7 +87,7 @@ npx skills add pedroknigge/documentation-manager -g -y
 npx skills add pedroknigge/documentation-manager -l
 ```
 
-**Classic installer** (**npx first**, then this — re-run to restore scripts)
+**Classic installer** (extra agent homes / uninstall — order-safe with npx)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
@@ -266,16 +266,15 @@ Procedure: [skills/documentation-manager/references/pstack-bridge.md](./skills/d
 skills/documentation-manager/
   SKILL.md                 ← agents load this first
   references/              ← modes, templates, audit, quality bar
-install.sh
-scripts/
-  validate-skill.sh
-  install-smoke.sh
-  detect-stack.sh          ← polyglot (v2.1)
-  detect-packages.sh       ← monorepo (v2.2)
-  survey-docs.sh           ← finds Readme.md, real ADRs only, skips examples unless you ask
-  audit-claims.sh          ← CI gate + on-demand parse / persist / record / cascade-recommend (not a daemon)
-  generate-docs-dashboard.sh
-  (install.sh ships this runtime subset into the installed skill’s scripts/)
+  scripts/                 ← runtime CLI ships WITH the skill (npx included)
+    audit-claims.sh        ← CI gate + on-demand parse / persist / record / cascade-recommend (not a daemon)
+    ci-surface.sh          ← detect/read docs-audit CI surface (Actions and/or Vercel)
+    detect-stack.sh        ← polyglot
+    detect-packages.sh     ← monorepo
+    survey-docs.sh         ← finds Readme.md, real ADRs only, skips examples unless you ask
+    generate-docs-dashboard.sh
+install.sh                 ← optional mirror to extra agent homes + uninstall
+scripts/                   ← maintainer-only: validate, tests, smoke, fixtures
 ```
 
 **Developers of the skill**
@@ -306,7 +305,7 @@ Version notes, shipped packs, and epics live **off** this page:
 | **Roadmap / plans** | [docs/roadmap.md](./docs/roadmap.md) · [docs/plans/](./docs/plans/) |
 | **Adoption** | [docs/adoption-matrix.md](./docs/adoption-matrix.md) |
 | **Sales / dogfood** | [docs/sales-stats.json](./docs/sales-stats.json) — anonymous aggregates also back or lower README claims when evidence changes (code wins; no target names) |
-| **Upgrade** | **npx first**, then `./install.sh` (or the curl/bash install.sh). `npx` last **wipes** `scripts/`. · [skill-discovery.md](./skills/documentation-manager/references/skill-discovery.md) |
+| **Upgrade** | `npx skills add` (or re-run `./install.sh` for extra agent homes). One source: the skill tree ships its own `scripts/`. · [skill-discovery.md](./skills/documentation-manager/references/skill-discovery.md) |
 
 ---
 

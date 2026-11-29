@@ -258,8 +258,8 @@ do
 done
 ok "modes.md … + team + living-claims + go/no-go + p2p + §2 Mínimo + production-harden DoD + Sólido states/transitions + Cold-agent readable + Plans layout + Provenance grouping + Vibe-proof-auditor bridge + Pstack plan bridge procedures present"
 
-[[ -x "$ROOT/scripts/generate-docs-dashboard.sh" ]] || [[ -f "$ROOT/scripts/generate-docs-dashboard.sh" ]] \
-  || fail "Missing scripts/generate-docs-dashboard.sh"
+[[ -x "$SKILL_DIR/scripts/generate-docs-dashboard.sh" ]] || [[ -f "$SKILL_DIR/scripts/generate-docs-dashboard.sh" ]] \
+  || fail "Missing skill-tree scripts/generate-docs-dashboard.sh"
 ok "generate-docs-dashboard.sh present"
 
 KD="$SKILL_DIR/references/knowledge-dashboard.md"
@@ -449,32 +449,30 @@ do
 done
 ok "skill-discovery.md cold-start survey heuristics present"
 
-grep -F -q "audit-claims.sh" "$ROOT/install.sh" \
-  || fail "install.sh must ship audit-claims.sh into the skill tree"
-
-[[ -f "$ROOT/scripts/survey-docs.sh" ]] || fail "missing scripts/survey-docs.sh"
-chmod +x "$ROOT/scripts/survey-docs.sh" 2>/dev/null || true
-if grep -E -q '\b(curl|wget|nc)\b|https?://' "$ROOT/scripts/survey-docs.sh"; then
+RUNTIME="$SKILL_DIR/scripts"
+[[ -f "$RUNTIME/survey-docs.sh" ]] || fail "missing skill-tree scripts/survey-docs.sh"
+chmod +x "$RUNTIME/survey-docs.sh" 2>/dev/null || true
+if grep -E -q '\b(curl|wget|nc)\b|https?://' "$RUNTIME/survey-docs.sh"; then
   fail "survey-docs.sh must not use network tools or URLs"
 fi
-ok "survey-docs.sh present (air-gapped)"
+ok "survey-docs.sh present (air-gapped, ships with the skill tree)"
 
-[[ -f "$ROOT/scripts/audit-claims.sh" ]] || fail "missing scripts/audit-claims.sh"
-chmod +x "$ROOT/scripts/audit-claims.sh" 2>/dev/null || true
-if grep -E -q '\b(curl|wget|nc)\b|https?://' "$ROOT/scripts/audit-claims.sh"; then
+[[ -f "$RUNTIME/audit-claims.sh" ]] || fail "missing skill-tree scripts/audit-claims.sh"
+chmod +x "$RUNTIME/audit-claims.sh" 2>/dev/null || true
+if grep -E -q '\b(curl|wget|nc)\b|https?://' "$RUNTIME/audit-claims.sh"; then
   fail "audit-claims.sh must not use network tools or URLs"
 fi
-grep -F -q -- "--list-changed" "$ROOT/scripts/audit-claims.sh" \
+grep -F -q -- "--list-changed" "$RUNTIME/audit-claims.sh" \
   || fail "audit-claims.sh missing --list-changed helper"
-grep -F -q -- "--list-claims" "$ROOT/scripts/audit-claims.sh" \
+grep -F -q -- "--list-claims" "$RUNTIME/audit-claims.sh" \
   || fail "audit-claims.sh missing --list-claims helper"
-grep -F -q -- "--upsert-claims" "$ROOT/scripts/audit-claims.sh" \
+grep -F -q -- "--upsert-claims" "$RUNTIME/audit-claims.sh" \
   || fail "audit-claims.sh missing --upsert-claims helper"
-grep -F -q -- "--record-haken" "$ROOT/scripts/audit-claims.sh" \
+grep -F -q -- "--record-haken" "$RUNTIME/audit-claims.sh" \
   || fail "audit-claims.sh missing --record-haken helper"
-grep -F -q -- "--cascade-recommend" "$ROOT/scripts/audit-claims.sh" \
+grep -F -q -- "--cascade-recommend" "$RUNTIME/audit-claims.sh" \
   || fail "audit-claims.sh missing --cascade-recommend helper"
-grep -F -q -- "--group-by provenance" "$ROOT/scripts/audit-claims.sh" \
+grep -F -q -- "--group-by provenance" "$RUNTIME/audit-claims.sh" \
   || fail "audit-claims.sh missing --group-by provenance helper"
 [[ -f "$ROOT/.github/workflows/docs-audit.yml" ]] || fail "missing .github/workflows/docs-audit.yml"
 grep -F -q "audit-claims.sh" "$ROOT/.github/workflows/docs-audit.yml" \
@@ -484,22 +482,20 @@ if grep -E -q 'run:.*--(list-changed|list-claims|upsert-claims|record-haken|casc
 fi
 grep -E -q '\[x\].*\.github/workflows/docs-audit\.yml' "$ROOT/docs/plans/knowledge-os/README.md" \
   || fail "knowledge-os plan must mark the GitHub Actions example AC satisfied (docs-audit.yml)"
-ok "audit-claims.sh present (air-gapped) + example docs-audit whole-matrix gate"
+ok "audit-claims.sh present (air-gapped, ships with skill tree) + example docs-audit whole-matrix gate"
 
-[[ -x "$ROOT/scripts/ci-surface.sh" ]] || fail "missing scripts/ci-surface.sh"
-grep -F -q "ci-surface.sh" "$ROOT/install.sh" \
-  || fail "install.sh must ship ci-surface.sh"
-grep -F -q "vercel-ci.md" "$ROOT/install.sh" \
-  || fail "install.sh curl reference list must include vercel-ci.md"
+[[ -x "$RUNTIME/ci-surface.sh" ]] || fail "missing skill-tree scripts/ci-surface.sh"
+grep -F -q "scripts/audit-claims.sh" "$ROOT/install.sh" \
+  || fail "install.sh must reference the skill-tree runtime scripts"
 [[ -f "$SKILL_DIR/references/vercel-ci.md" ]] || fail "missing references/vercel-ci.md"
 grep -F -q "ci-surface.sh" "$SKILL_DIR/references/vercel-ci.md" \
   || fail "vercel-ci.md must name ci-surface.sh"
 grep -F -q "docs-audit.yml" "$SKILL_DIR/references/vercel-ci.md" \
   || fail "vercel-ci.md must keep the Actions example"
-if grep -E -q '\b(curl|wget|nc)\b|https?://' "$ROOT/scripts/audit-claims.sh"; then
+if grep -E -q '\b(curl|wget|nc)\b|https?://' "$RUNTIME/audit-claims.sh"; then
   fail "audit-claims.sh must stay air-gapped after the Vercel surface"
 fi
-ok "ci-surface.sh shipped; Actions example kept; audit-claims.sh still air-gapped"
+ok "ci-surface.sh ships with the skill tree; Actions example kept; audit-claims.sh still air-gapped"
 
 PT="$SKILL_DIR/references/plan-template.md"
 for concept in "Promotion" "Acceptance criteria" "Open questions" "MVP scope" "docs/features" "Next actions" "Cold-agent readable" "docs/plans/<github-login>" "_archive" "archive-on-finish" "Pstack bake" "falsifiable" "structurally distinct" "independently verifiable"; do

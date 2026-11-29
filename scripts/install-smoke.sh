@@ -50,8 +50,8 @@ for script in audit-claims.sh ci-surface.sh detect-stack.sh detect-packages.sh s
     || { echo "FAIL: not executable: $script"; exit 1; }
 done
 
-# Package-root copies remain SSOT (CI example + maintainer scripts stay here)
-[[ -f "$ROOT/scripts/audit-claims.sh" ]] || { echo "FAIL: missing scripts/audit-claims.sh"; exit 1; }
+# Skill tree ships the runtime scripts natively (single source, no wipe problem)
+[[ -f "$ROOT/skills/documentation-manager/scripts/audit-claims.sh" ]] || { echo "FAIL: missing skill-tree scripts/audit-claims.sh"; exit 1; }
 [[ -f "$ROOT/.github/workflows/docs-audit.yml" ]] || { echo "FAIL: missing docs-audit workflow"; exit 1; }
 
 grep -q "BEGIN documentation-manager skill" "$FAKE_HOME/.codex/AGENTS.md" \

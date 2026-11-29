@@ -1,6 +1,7 @@
 # Example / opt-in GitHub Actions workflow for documentation-manager consumers.
 #
-# Copy into the consumer repo together with scripts/audit-claims.sh
+# Copy into the consumer repo together with audit-claims.sh from the installed
+# skill's scripts/ (skills/documentation-manager/scripts/audit-claims.sh)
 # (local air-gapped gate — no network beyond checkout).
 #
 # Gate: parse the WHOLE claims matrix; fail merge on any critical Contradicted.

@@ -1,21 +1,24 @@
 #!/usr/bin/env bash
-# documentation-manager skill installer — v2.0 (idempotent)
+# documentation-manager skill installer — v2.6 (idempotent)
 # Usage:
 #   curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
 # Or, from a local clone:
 #   ./install.sh
 #   ./install.sh --uninstall
 #
-# Copies the full skill directory (SKILL.md + references/) into detected agent skill paths
-# and ships the runtime CLI into <skill>/scripts/ (package-root scripts/ is SSOT).
-# Codex gets a marked pointer block in ~/.codex/AGENTS.md (full skill lives under ~/.agents/skills).
-# Does not auto-copy scripts into consumer repos (CI copy stays opt-in).
-# After `npx skills add`, run this installer — npx replaces the skill folder
-# and wipes scripts/ (audit-claims + discovery helpers) that this script ships.
+# Since v2.6.0 the runtime CLI (audit-claims.sh, ci-surface.sh, detect-*,
+# survey-docs.sh, dashboard) lives INSIDE the skill tree
+# (skills/documentation-manager/scripts/), so `npx skills add` ships it too.
+# There is no scripts/ wipe problem anymore and no per-file copy list.
+# This installer only mirrors the whole skill folder to extra agent homes
+# (Gemini / Antigravity / Grok, Codex pointer) that `npx skills add` does not
+# cover, and provides --uninstall.
+#
+# Primary install stays: npx skills add pedroknigge/documentation-manager
 
 set -euo pipefail
 
-REPO_RAW="${DOCUMENTATION_MANAGER_RAW:-https://raw.githubusercontent.com/pedroknigge/documentation-manager/main}"
+REPO="${DOCUMENTATION_MANAGER_REPO:-https://github.com/pedroknigge/documentation-manager}"
 SKILL_NAME="documentation-manager"
 SKILL_REL="skills/${SKILL_NAME}"
 BEGIN_MARKER="<!-- BEGIN documentation-manager skill -->"
@@ -29,7 +32,6 @@ fi
 cyan()  { printf "\033[36m%s\033[0m\n" "$1"; }
 green() { printf "\033[32m%s\033[0m\n" "$1"; }
 yellow(){ printf "\033[33m%s\033[0m\n" "$1"; }
-red()   { printf "\033[31m%s\033[0m\n" "$1"; }
 
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
 
@@ -37,100 +39,30 @@ have_local() {
   [[ -n "${SCRIPT_DIR}" && -f "${SCRIPT_DIR}/${SKILL_REL}/SKILL.md" ]]
 }
 
-# Runtime CLI shipped into the installed skill. Package-root scripts/ is SSOT.
-# Maintainer validate/hardening/smoke and fixtures stay at package root.
-install_skill_scripts() {
-  local dest="$1"
-  mkdir -p "$dest/scripts"
-  local script dest_script
-  for script in \
-    audit-claims.sh \
-    ci-surface.sh \
-    detect-stack.sh \
-    detect-packages.sh \
-    survey-docs.sh \
-    generate-docs-dashboard.sh
-  do
-    dest_script="${dest}/scripts/${script}"
-    if have_local && [[ -f "${SCRIPT_DIR}/scripts/${script}" ]]; then
-      cp -f "${SCRIPT_DIR}/scripts/${script}" "$dest_script"
-      chmod +x "$dest_script"
-    elif ! have_local; then
-      if [[ "$script" == "audit-claims.sh" || "$script" == "ci-surface.sh" ]]; then
-        curl -fsSL "${REPO_RAW}/scripts/${script}" -o "$dest_script"
-        chmod +x "$dest_script"
-      else
-        curl -fsSL "${REPO_RAW}/scripts/${script}" -o "$dest_script" 2>/dev/null \
-          && chmod +x "$dest_script" || true
-      fi
-    fi
-  done
-  mkdir -p "$dest/scripts/lib"
-  if have_local && [[ -f "${SCRIPT_DIR}/scripts/lib/nested-manifest-probe.sh" ]]; then
-    cp -f "${SCRIPT_DIR}/scripts/lib/nested-manifest-probe.sh" "$dest/scripts/lib/"
-  elif ! have_local; then
-    curl -fsSL "${REPO_RAW}/scripts/lib/nested-manifest-probe.sh" \
-      -o "$dest/scripts/lib/nested-manifest-probe.sh" 2>/dev/null || true
-  fi
-  if [[ ! -x "$dest/scripts/audit-claims.sh" || ! -x "$dest/scripts/ci-surface.sh" ]]; then
-    red "Failed to install audit-claims.sh and ci-surface.sh into $dest/scripts"
-    return 1
-  fi
-}
-
-# Install full skill tree into destination directory (parent of skill folder name).
+# Copy the ONE skill tree (SKILL.md + references/ + scripts/) into destination.
 install_skill_tree() {
   local dest_parent="$1"
   local dest="${dest_parent}/${SKILL_NAME}"
+  local src
+  if have_local; then
+    src="${SCRIPT_DIR}/${SKILL_REL}"
+  else
+    # No local clone: shallow-clone once, use that tree, throw it away.
+    src="$(mktemp -d)/${SKILL_REL}"
+    mkdir -p "$(dirname "$src")"
+    git clone --quiet --depth 1 "$REPO" "$(dirname "$src")" \
+      || { echo "ERROR: could not clone $REPO (no network?)" >&2; return 1; }
+  fi
   mkdir -p "$dest_parent"
   rm -rf "$dest"
   mkdir -p "$dest"
-
-  if have_local; then
-    # Prefer rsync if available; else cp -R
-    if command -v rsync >/dev/null 2>&1; then
-      rsync -a --delete "${SCRIPT_DIR}/${SKILL_REL}/" "$dest/"
-    else
-      cp -R "${SCRIPT_DIR}/${SKILL_REL}/." "$dest/"
-    fi
+  if command -v rsync >/dev/null 2>&1; then
+    rsync -a --delete "${src}/" "$dest/"
   else
-    # Fetch SKILL.md + known references from raw GitHub
-    mkdir -p "$dest/references"
-    curl -fsSL "${REPO_RAW}/${SKILL_REL}/SKILL.md" -o "$dest/SKILL.md"
-    local ref
-    for ref in \
-      agents-md-template.md \
-      adr-template.md \
-      feature-readme-template.md \
-      feature-cluster-template.md \
-      architecture-template.md \
-      modes.md \
-      quality-checklist.md \
-      status-taxonomy.md \
-      audit-template.md \
-      plan-template.md \
-      arkgate-bridge.md \
-      implementation-bridge.md \
-      knowledge-dashboard.md \
-      skill-discovery.md \
-      team-governance.md \
-      team-owners-template.md \
-      team-approval-notes-template.md \
-      living-claims.md \
-      vercel-ci.md \
-      go-nogo-template.md \
-      prototype-to-production.md \
-      vibe-proof-bridge.md \
-      pstack-bridge.md
-    do
-      curl -fsSL "${REPO_RAW}/${SKILL_REL}/references/${ref}" -o "$dest/references/${ref}" || true
-    done
+    cp -R "${src}/." "$dest/"
   fi
-
-  install_skill_scripts "$dest" || return 1
-
-  if [[ ! -f "$dest/SKILL.md" ]]; then
-    red "Failed to install skill to $dest"
+  if [[ ! -f "$dest/SKILL.md" || ! -x "$dest/scripts/audit-claims.sh" ]]; then
+    echo "ERROR: incomplete install at $dest" >&2
     return 1
   fi
   echo "$dest"
@@ -172,7 +104,7 @@ codex_pointer_block() {
   cat <<'EOF'
 # documentation-manager skill
 
-Install location (full skill + templates): `~/.agents/skills/documentation-manager/`
+Install location (full skill + templates + runtime scripts): `~/.agents/skills/documentation-manager/`
 
 Use when bootstrapping or updating project docs, or documenting a feature/module:
 create/maintain `AGENTS.md` (or `agents.md`) + `docs/`, ADRs, roadmap, and
@@ -191,7 +123,7 @@ removed_any=0
 if [[ "$UNINSTALL" -eq 1 ]]; then
   cyan "→ documentation-manager skill uninstaller"
 else
-  cyan "→ documentation-manager skill installer (v2.0 — idempotent)"
+  cyan "→ documentation-manager skill installer (v2.6 — mirrors the npx skill to extra agent homes)"
 fi
 
 # ─── Claude Code ──────────────────────────────────────────────────────────────
@@ -249,48 +181,16 @@ if command -v gemini >/dev/null 2>&1 || [[ -d "${HOME}/.gemini" ]]; then
 fi
 
 # ─── Open agent skills path (~/.agents/skills) ────────────────────────────────
-if [[ -d "${HOME}/.agents" ]] || command -v codex >/dev/null 2>&1 || true; then
-  parent="${HOME}/.agents/skills"
-  if [[ "$UNINSTALL" -eq 1 ]]; then
-    if remove_skill_tree "$parent"; then
-      green "✓ Removed from ~/.agents/skills → ${parent}/${SKILL_NAME}"
-      removed_any=1
-    fi
-  else
-    # Always install here so Codex pointer + multi-agent discovery work
-    mkdir -p "${HOME}/.agents"
-    path="$(install_skill_tree "$parent")"
-    green "✓ Installed for agents path     → $path"
-    installed_any=1
+if [[ "$UNINSTALL" -eq 1 ]]; then
+  if remove_skill_tree "${HOME}/.agents/skills"; then
+    green "✓ Removed from ~/.agents/skills → ${HOME}/.agents/skills/${SKILL_NAME}"
+    removed_any=1
   fi
-fi
-
-# ─── Project-local (if in a git repo) ─────────────────────────────────────────
-if [[ -d ".git" || -f ".grok/config.toml" || -d ".agents" ]]; then
-  # Prefer .agents/skills for open ecosystem; also support .grok/skills
-  for parent in ".agents/skills" ".grok/skills" ".claude/skills"; do
-    if [[ "$parent" == ".grok/skills" && ! -d ".grok" && ! -f ".grok/config.toml" ]]; then
-      continue
-    fi
-    if [[ "$parent" == ".claude/skills" && ! -d ".claude" ]]; then
-      continue
-    fi
-    # Only write project-local when directory already exists OR .git present for .agents
-    if [[ "$parent" == ".agents/skills" ]] || [[ -d "$(dirname "$parent")" ]]; then
-      if [[ "$UNINSTALL" -eq 1 ]]; then
-        if remove_skill_tree "$parent"; then
-          green "✓ Removed project-local → ${parent}/${SKILL_NAME}"
-          removed_any=1
-        fi
-      else
-        if [[ -d ".git" || -d "$(dirname "$parent")" ]]; then
-          path="$(install_skill_tree "$parent")"
-          green "✓ Installed project-local  → $path"
-          installed_any=1
-        fi
-      fi
-    fi
-  done
+else
+  # Always install here so Codex pointer + multi-agent discovery work
+  path="$(install_skill_tree "${HOME}/.agents/skills")"
+  green "✓ Installed for agents path     → $path"
+  installed_any=1
 fi
 
 # ─── Codex CLI pointer ────────────────────────────────────────────────────────
@@ -327,10 +227,9 @@ fi
 
 if [[ "$installed_any" -eq 0 ]]; then
   yellow "No supported agent path detected."
-  yellow "Manual install: copy ${SKILL_REL}/ to your agent's skills directory."
+  yellow "Primary install: npx skills add pedroknigge/documentation-manager"
   exit 1
 fi
 
 cyan "→ Done. Invoke with /documentation-manager"
-cyan "  If you also use npx skills add, run this AFTER npx (npx wipes scripts/)."
-cyan "  Update anytime by re-running this script. Uninstall: ./install.sh --uninstall"
+cyan "  Update anytime by re-running this script or npx skills add. Uninstall: ./install.sh --uninstall"
