@@ -71,14 +71,11 @@ HOME="$FAKE_HOME_GEM" bash "$INSTALL_SH" 2>&1 | cat
   || { echo "FAIL: invented ~/.gemini/antigravity when parent did not exist"; exit 1; }
 echo "✓ Gemini official-only OK"
 
-echo "→ Raw / curl install path (file:// stand-in, no local skill tree)"
+echo "→ No-local-clone install path (git clone fallback)"
 RAW="$TMPDIR/raw"
-mkdir -p "$RAW/skills/documentation-manager/references" "$RAW/scripts"
-cp "$SKILL_SRC" "$RAW/skills/documentation-manager/SKILL.md"
-cp "$ROOT/skills/documentation-manager/references/"*.md "$RAW/skills/documentation-manager/references/"
-for script in audit-claims.sh ci-surface.sh detect-stack.sh detect-packages.sh survey-docs.sh generate-docs-dashboard.sh; do
-  cp "$ROOT/scripts/$script" "$RAW/scripts/$script"
-done
+mkdir -p "$RAW"
+cp -R "$ROOT/skills" "$RAW/skills"
+( cd "$RAW" && git init -q && git add -A && git -c user.email=smoke@local -c user.name=smoke commit -qm smoke )
 INSTALLER="$TMPDIR/installer"
 mkdir -p "$INSTALLER"
 cp "$INSTALL_SH" "$INSTALLER/install.sh"
@@ -86,13 +83,15 @@ FAKE_HOME_RAW="$TMPDIR/fakehome-raw"
 mkdir -p "$FAKE_HOME_RAW/.claude" "$FAKE_HOME_RAW/.agents"
 (
   cd "$INSTALLER"
-  HOME="$FAKE_HOME_RAW" DOCUMENTATION_MANAGER_RAW="file://${RAW}" bash "$INSTALLER/install.sh"
+  HOME="$FAKE_HOME_RAW" DOCUMENTATION_MANAGER_REPO="file://${RAW}" bash "$INSTALLER/install.sh"
 ) 2>&1 | cat
 for script in audit-claims.sh ci-surface.sh detect-stack.sh detect-packages.sh survey-docs.sh generate-docs-dashboard.sh; do
   raw_script="$FAKE_HOME_RAW/.agents/skills/documentation-manager/scripts/$script"
-  [[ -x "$raw_script" ]] || { echo "FAIL: raw install missing executable $script"; exit 1; }
+  [[ -x "$raw_script" ]] || { echo "FAIL: clone install missing executable $script"; exit 1; }
 done
-echo "✓ Raw install path OK"
+[[ -f "$FAKE_HOME_RAW/.agents/skills/documentation-manager/references/modes.md" ]] \
+  || { echo "FAIL: clone install missing references"; exit 1; }
+echo "✓ Clone fallback install path OK"
 
 echo "→ Re-run (idempotent)"
 HOME="$FAKE_HOME" bash "$INSTALL_SH" 2>&1 | cat

@@ -78,10 +78,11 @@ git push origin main --tags   # only when you intend to publish
 
 Past cuts (2.0.0 … 2.5.29) are already tagged: `git tag -l 'v*'`. What changed in each is in [CHANGELOG.md](CHANGELOG.md) and [docs/roadmap.md](docs/roadmap.md). Do not re-tag or rewrite history.
 
-Users upgrade with (**npx first**, then classic install — npx last wipes `scripts/`):
+Users upgrade with one command — the runtime CLI ships **inside** the skill tree, so `npx` carries it (no wipe order; `./install.sh` is order-safe and only mirrors to extra agent homes):
 
 ```bash
 npx skills add pedroknigge/documentation-manager -y
+# optional extra homes (Gemini / Antigravity / Grok / Codex pointer):
 ./install.sh
 ```
 

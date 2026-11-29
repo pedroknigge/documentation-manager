@@ -47,11 +47,11 @@ install_skill_tree() {
   if have_local; then
     src="${SCRIPT_DIR}/${SKILL_REL}"
   else
-    # No local clone: shallow-clone once, use that tree, throw it away.
-    src="$(mktemp -d)/${SKILL_REL}"
-    mkdir -p "$(dirname "$src")"
-    git clone --quiet --depth 1 "$REPO" "$(dirname "$src")" \
+    # No local clone: shallow-clone once into a throwaway dir, use that tree.
+    src_root="$(mktemp -d)"
+    git clone --quiet --depth 1 "$REPO" "$src_root" \
       || { echo "ERROR: could not clone $REPO (no network?)" >&2; return 1; }
+    src="${src_root}/${SKILL_REL}"
   fi
   mkdir -p "$dest_parent"
   rm -rf "$dest"
