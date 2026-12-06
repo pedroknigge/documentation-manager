@@ -9,7 +9,7 @@
 **Kind:** new feature  
 **Owners:** skill maintainers  
 **Last updated:** 2026-07-15  
-**Code path:** `scripts/generate-docs-dashboard.sh`, `references/knowledge-dashboard.md` (skill **v1.6.0**)  
+**Code path:** `skills/documentation-manager/scripts/generate-docs-dashboard.sh`, `references/knowledge-dashboard.md` (skill **v1.6.0**)  
 **Feature pack:** [docs/features/knowledge-dashboard/README.md](../../features/knowledge-dashboard/README.md)
 
 ## Problem
@@ -61,7 +61,7 @@ Opcionalmente, tras audit/bootstrap/sync, se genera un **HTML estático local** 
 |------|---------|-------|
 | API / route | — | n/a |
 | UI | `docs/audit/dashboard.html` (hipótesis de path) | TBD hasta implementación |
-| CLI / job | `scripts/generate-docs-dashboard.sh` o similar | TBD |
+| CLI / job | `skills/documentation-manager/scripts/generate-docs-dashboard.sh` o similar | TBD |
 | Events | Post-audit / post-roadmap refresh | Opt-in open |
 | ModuleId / package | scripts + skill mode note | |
 

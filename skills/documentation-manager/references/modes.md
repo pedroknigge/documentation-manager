@@ -37,6 +37,7 @@ Detect stack (Polyglot stack detection — skill-discovery.md)
   → execute Intent write policy
 ```
 
+<a id="03-stack-detection-polyglot-mvp--v21"></a>
 ### 0.3 Stack detection (polyglot MVP · v2.1)
 
 Before inventory on from-zero / integrate / audit:
@@ -468,7 +469,6 @@ Load the map; follow **generates | audits | out-of-scope (captain)** per artifac
 ---
 
 <a id="16-product-domain-minimo"></a>
-
 ## 16. Product domain Mínimo (v2.5.6 · Pedro norte §2)
 
 **When:** project-level from-zero / bootstrap / adopt-full; integrate (map + gaps); audit when a product-domain doc is already in the [§6.0](#60-change-set-diff-first) set or the announced docs-universe. **Not when:** named feature/plan only; Sólido edges ([§18](#18-solido-statestransitions)); go/no-go ([§14](#14-gono-go-decision-trail-v254)); Appendix A ([§15](#15-prototype--production-coverage-apendice-a)). Does not reuse §14–§15.
@@ -512,7 +512,6 @@ Writing a real product's JTBD in this skill repo · greenwashing Missing · forc
 ---
 
 <a id="17-production-harden-dod"></a>
-
 ## 17. Production-harden DoD (v2.5.8 · Pedro norte §2 / §20)
 
 **When:** user says production-harden / "no volver a prototipo", typically after a domain-changing PR. A **DoD overlay** on sync + scoped audit — not a fourth write-policy; §6.0 stays locked. Checklist SSOT: [quality-checklist.md](quality-checklist.md) **Production-harden DoD**.
@@ -530,7 +529,6 @@ Announce: `Production-harden DoD: applied|n/a | domain-changed: yes|no | claims:
 ---
 
 <a id="18-solido-statestransitions"></a>
-
 ## 18. Sólido states/transitions (v2.5.9 · Pedro norte §2)
 
 **When:** project-level from-zero / bootstrap / adopt-full; integrate (map + gaps); audit when a product-domain / domain-model doc is already in scope; production-harden when those docs are already in scope. Does not renumber or replace §14–§17.
@@ -569,7 +567,6 @@ Inventing state machines or flag soup · forcing filenames · greenwashing · re
 ---
 
 <a id="19-cold-agent-readable"></a>
-
 ## 19. Cold-agent readable (v2.5.10)
 
 **When:** writing or promoting plan / feature packs ([§3](#3-feature-autopilot--plan-v13--v2--skill-v15)); ideally every artifact this skill writes or audits. **Binding:** a cold agent with no prior chat must recover the **same intent** the file was created with — no dual interpretation. Complements: if you cannot point to where it is, it does not exist.
@@ -602,7 +599,6 @@ A TO-BE plan marked **living** ([§6.8](#68-reconcile-classification-plansmds)) 
 ---
 
 <a id="20-plans-layout"></a>
-
 ## 20. Plans layout (creator folder + archive-on-finish · v2.5.11)
 
 **Binding:** new plans live under `docs/plans/<github-login>/<slug>/` (all companions inside the slug folder); finished plans move to `docs/plans/<github-login>/_archive/<slug>/`. Reuses the [plan-template.md](plan-template.md) Status enum. **Not when:** inventing a login; force-migrating existing consumer `docs/plans/<slug>/` trees without HITL; deleting history.
@@ -644,7 +640,6 @@ Force-migrating consumer trees · bulk-rewriting this repo's historical plans ·
 ---
 
 <a id="21-vibe-proof-auditor-bridge"></a>
-
 ## 21. Vibe-proof-auditor bridge (HITL propose · v2.5.15)
 
 **When:** **plan mode** on a tree with an **auditable** code/skill contract and architecture docs **weak/absent**. Full procedure: [vibe-proof-bridge.md](vibe-proof-bridge.md). Sibling skill — **do not merge products**; does not reuse/renumber §9 or §14–§20.
@@ -674,7 +669,6 @@ Merging products · copying scoring/gates · silent auto-run · second SSOT · f
 ---
 
 <a id="22-pstack-plan-bridge"></a>
-
 ## 22. Pstack plan bridge (bake + HITL · v2.5.19)
 
 **When:** plan mode writes or refreshes a plan. Full procedure: [pstack-bridge.md](pstack-bridge.md). Sibling — **do not merge products, do not vendor pstack**; does not reuse/renumber §9, §21, or §14–§20.

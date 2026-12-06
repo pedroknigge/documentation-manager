@@ -59,6 +59,16 @@ ok "description length $DESC_LEN ≤ $MAX_DESC"
 echo "$DESC_FLAT" | grep -q "^v${VER} —" || fail "description must start with v${VER} —"
 ok "description starts with v${VER} —"
 
+# Canonical version locations. History lives in CHANGELOG only; roadmap and
+# adoption must not carry a competing "current version" header.
+grep -q "v${VER}" "$ROOT/README.md" || fail "README.md missing v${VER}"
+grep -q "## \[${VER}\]" "$ROOT/CHANGELOG.md" || fail "CHANGELOG.md missing [${VER}] section"
+grep -q "skill version \*\*${VER}\*\*" "$ROOT/AGENTS.md" || fail "AGENTS.md missing skill version ${VER}"
+if grep -qE 'Versión actual|Skill version \*\*' "$ROOT/docs/roadmap.md" "$ROOT/docs/adoption-matrix.md" 2>/dev/null; then
+  fail "stale current-version header in docs/roadmap.md or docs/adoption-matrix.md"
+fi
+ok "version sync: README + AGENTS + CHANGELOG ($VER); no stale current-version headers"
+
 LINES=$(wc -l < "$SKILL_FILE" | tr -d ' ')
 [[ "$LINES" -le "$MAX_LINES" ]] || fail "SKILL.md has $LINES lines (max $MAX_LINES for progressive disclosure)"
 ok "SKILL.md lines: $LINES ≤ $MAX_LINES"
@@ -91,289 +101,9 @@ do
 done
 ok "all references present (incl. bridges + dashboard + discovery + team + living-claims + go-nogo + p2p + vibe-proof + pstack)"
 
-for concept in \
-  "Step 0" \
-  "feature" \
-  "AGENTS.md" \
-  "docs/features" \
-  "docs/plans" \
-  "bootstrap" \
-  "sync" \
-  "references/modes.md" \
-  "adopt-integrate" \
-  "Integrate-first" \
-  "Coverage matrix" \
-  "status-taxonomy" \
-  "Intent" \
-  "from-zero" \
-  "audit" \
-  "Code wins" \
-  "Feature autopilot" \
-  "Plan mode" \
-  "ArkGate bridge" \
-  "Implementation bridge" \
-  "Knowledge dashboard" \
-  "Skill hardening" \
-  "Polyglot stack detection" \
-  "Monorepo hubs" \
-  "Team governance" \
-  "docs/team" \
-  "Living claims" \
-  "Go/no-go" \
-  "§2 Mínimo" \
-  "production-harden" \
-  "Production-harden DoD" \
-  "Sólido states/transitions" \
-  "Cold-agent readable" \
-  "Plans layout" \
-  "docs/plans/<github-login>" \
-  "_archive" \
-  "Gate A" \
-  "audit-claims" \
-  "diff-first" \
-  "docs-universe" \
-  "§6.10" \
-  "evolved layout" \
-  "Silent structure rewrite" \
-  "prototype-to-production" \
-  "out-of-scope (captain)" \
-  "Provenance grouping" \
-  "--group-by provenance" \
-  "§6.11" \
-  "Vibe-proof-auditor bridge" \
-  "vibe-proof HITL" \
-  "no silent auto-run" \
-  "Pstack plan bridge" \
-  "pstack HITL" \
-  "subtract-before-add"
-do
-  grep -F -q -- "$concept" "$SKILL_FILE" || fail "Missing concept in SKILL.md: $concept"
-done
-ok "core concepts present (invariants: team + bridge + living-claims + go/no-go + §2 Mínimo + production-harden DoD + Sólido states/transitions + Cold-agent readable + Plans layout + Provenance grouping + Vibe-proof-auditor bridge + Pstack plan bridge + Vercel CI surface). Release history lives in CHANGELOG, not in SKILL.md."
-
-MODES="$SKILL_DIR/references/modes.md"
-for concept in \
-  "Detect doc maturity" \
-  "adopt-full" \
-  "adopt-integrate" \
-  "Coverage matrix" \
-  "Feature sizing" \
-  "Feature autopilot" \
-  "Mode: plan" \
-  "Always-on non-writes" \
-  "Promote plan" \
-  "ADR placement" \
-  "Promotion plan" \
-  "sandbox" \
-  "Intent selection" \
-  "from-zero" \
-  "Claims matrix" \
-  "Contradicted" \
-  "Code inventory" \
-  "Code wins" \
-  "ArkGate bridge" \
-  "Post-gate" \
-  "Kind refinement" \
-  "Implementation bridge" \
-  "Knowledge dashboard" \
-  "Polyglot stack detection" \
-  "Inventory by stack" \
-  "Monorepo hubs" \
-  "Package index" \
-  "package non-writes" \
-  "Team governance" \
-  "docs/team" \
-  "approval notes" \
-  "Living claims" \
-  "audit-claims" \
-  "anchor.path" \
-  "severity" \
-  "diff-first" \
-  "--list-changed" \
-  "--list-claims" \
-  "--upsert-claims" \
-  "--record-haken" \
-  "--cascade-recommend" \
-  "--group-by provenance" \
-  "bot/agent" \
-  "never invent owner" \
-  "Cascade verdicts" \
-  "Versklavungsprinzip" \
-  "for-review" \
-  "Reconcile classification" \
-  "regime change" \
-  "No living contradictions" \
-  "Who wins (AS-IS vs TO-BE)" \
-  "AS-IS" \
-  "TO-BE" \
-  "Domain invariants" \
-  "Recommend review" \
-  "Audience (closed)" \
-  "auto-assign" \
-  "Narrative comments" \
-  "fact-vs-changed-symbol" \
-  "auto-delete" \
-  "evolved layout" \
-  "Cold-start survey heuristics" \
-  "case-insensitive" \
-  "*adr*" \
-  "examples/**" \
-  "survey-docs.sh" \
-  "docs-universe" \
-  "Valid-but-huge" \
-  "remeasure" \
-  "Gate A" \
-  "Gate B" \
-  "N/A justificado" \
-  "residual-risk" \
-  "cannot be Go" \
-  "living-claims CI" \
-  "Prototype → production coverage" \
-  "out-of-scope (captain)" \
-  "§2 Mínimo" \
-  "killer assumptions" \
-  "Missing stays Missing" \
-  "JTBD" \
-  "Production-harden DoD" \
-  "production-harden" \
-  "Sólido states/transitions" \
-  "no flag soup" \
-  "Cold-agent readable" \
-  "as we discussed" \
-  "Plans layout" \
-  "docs/plans/<github-login>" \
-  "_archive" \
-  "gh api user -q .login" \
-  "archive-on-finish" \
-  "Vibe-proof-auditor bridge" \
-  "vibe-proof HITL propose" \
-  "strong living architecture" \
-  "no executable contract" \
-  "Pstack plan bridge" \
-  "pstack HITL propose" \
-  "subtract-before-add" \
-  "skip:absent"
-do
-  grep -F -q -- "$concept" "$MODES" || fail "Missing concept in modes.md: $concept"
-done
-ok "modes.md … + team + living-claims + go/no-go + p2p + §2 Mínimo + production-harden DoD + Sólido states/transitions + Cold-agent readable + Plans layout + Provenance grouping + Vibe-proof-auditor bridge + Pstack plan bridge procedures present"
-
 [[ -x "$SKILL_DIR/scripts/generate-docs-dashboard.sh" ]] || [[ -f "$SKILL_DIR/scripts/generate-docs-dashboard.sh" ]] \
   || fail "Missing skill-tree scripts/generate-docs-dashboard.sh"
 ok "generate-docs-dashboard.sh present"
-
-KD="$SKILL_DIR/references/knowledge-dashboard.md"
-for concept in "SSOT" "generate-docs-dashboard" "View only" "gitignore"; do
-  grep -F -q -- "$concept" "$KD" || fail "knowledge-dashboard.md missing: $concept"
-done
-ok "knowledge-dashboard.md procedure present"
-
-IB="$SKILL_DIR/references/implementation-bridge.md"
-for concept in \
-  "Stage B" \
-  "opt-in" \
-  "Placement" \
-  "Promote checklist" \
-  "hypothesis" \
-  "Anti-hallucination"
-do
-  grep -F -q -- "$concept" "$IB" || fail "implementation-bridge.md missing: $concept"
-done
-ok "implementation-bridge.md Stage B + promote checklist present"
-
-BRIDGE="$SKILL_DIR/references/arkgate-bridge.md"
-for concept in \
-  "Detection" \
-  "ark.config.json" \
-  "Post-gate" \
-  "code wins" \
-  "Contradicted" \
-  "no-op"
-do
-  grep -F -q -- "$concept" "$BRIDGE" || fail "arkgate-bridge.md missing: $concept"
-done
-ok "arkgate-bridge.md detection + post-gate present"
-
-VPB="$SKILL_DIR/references/vibe-proof-bridge.md"
-for concept in \
-  "Detection" \
-  "Offer gates" \
-  "HITL propose" \
-  "no silent auto-run" \
-  "strong living architecture" \
-  "no executable contract" \
-  "not a second SSOT"
-do
-  grep -F -q -- "$concept" "$VPB" || fail "vibe-proof-bridge.md missing: $concept"
-done
-ok "vibe-proof-bridge.md detection + offer gates + HITL present"
-
-PSB="$SKILL_DIR/references/pstack-bridge.md"
-for concept in \
-  "Detection" \
-  "HITL propose" \
-  "no silent auto-run" \
-  "not a second SSOT" \
-  "subtract-before-add" \
-  "with checkpoint" \
-  "skip:absent"
-do
-  grep -F -q -- "$concept" "$PSB" || fail "pstack-bridge.md missing: $concept"
-done
-ok "pstack-bridge.md bake + detection + HITL present"
-
-QC="$SKILL_DIR/references/quality-checklist.md"
-grep -F -q "Coverage matrix" "$QC" || fail "quality-checklist missing Coverage matrix"
-grep -F -q "Mature-repo" "$QC" || fail "quality-checklist missing Mature-repo section"
-grep -F -q "Snapshots" "$QC" || fail "quality-checklist missing Snapshots section"
-grep -F -q "Feature autopilot / plan" "$QC" || fail "quality-checklist missing Feature autopilot section"
-grep -F -q "Implementation bridge" "$QC" || fail "quality-checklist missing Implementation bridge checks"
-grep -F -q "Intent / audit / from-zero" "$QC" || fail "quality-checklist missing Intent section"
-grep -F -q "ArkGate bridge" "$QC" || fail "quality-checklist missing ArkGate bridge section"
-grep -F -q "Knowledge dashboard" "$QC" || fail "quality-checklist missing Knowledge dashboard section"
-grep -F -q "Polyglot stack detection" "$QC" || fail "quality-checklist missing Polyglot stack detection section"
-grep -F -q "Monorepo hubs" "$QC" || fail "quality-checklist missing Monorepo hubs section"
-grep -F -q "Team governance" "$QC" || fail "quality-checklist missing Team governance section"
-grep -F -q "Living claims" "$QC" || fail "quality-checklist missing Living claims section"
-grep -F -q "Narrative comments" "$QC" || fail "quality-checklist missing Narrative comments"
-grep -F -q "fact-vs-changed-symbol" "$QC" || fail "quality-checklist missing fact-vs-changed-symbol"
-grep -F -q "silent structure rewrite" "$QC" || fail "quality-checklist missing silent structure rewrite bar"
-grep -F -q "Readme.md" "$QC" || fail "quality-checklist missing case-insensitive Readme.md"
-grep -F -q "*adr*" "$QC" || fail "quality-checklist missing tight ADR *adr* ban"
-grep -F -q "examples/**" "$QC" || fail "quality-checklist missing examples/** claim-scope exclude"
-grep -F -q "docs-universe" "$QC" || fail "quality-checklist missing docs-universe escape"
-grep -F -q "remeasure" "$QC" || fail "quality-checklist missing anti-snapshot remeasure"
-grep -F -q "Go/no-go" "$QC" || fail "quality-checklist missing Go/no-go"
-grep -F -q "Gate A" "$QC" || fail "quality-checklist missing Gate A"
-grep -F -q "residual-risk" "$QC" || fail "quality-checklist missing residual-risk"
-grep -F -q "never invent a Sí" "$QC" || fail "quality-checklist missing never invent a Sí"
-grep -F -q "Prototype → production" "$QC" || fail "quality-checklist missing Prototype → production"
-grep -F -q "out-of-scope (captain)" "$QC" || fail "quality-checklist missing out-of-scope (captain)"
-grep -F -q "§2 Mínimo" "$QC" || fail "quality-checklist missing §2 Mínimo"
-grep -F -q "JTBD" "$QC" || fail "quality-checklist missing JTBD"
-grep -F -q "killer assumptions" "$QC" || fail "quality-checklist missing killer assumptions"
-grep -F -q "Missing stays Missing" "$QC" || fail "quality-checklist missing Missing stays Missing"
-grep -F -q "Production-harden DoD" "$QC" || fail "quality-checklist missing Production-harden DoD"
-grep -F -q "no greenwash OK" "$QC" || fail "quality-checklist missing no greenwash OK"
-grep -F -q "Sólido states/transitions" "$QC" || fail "quality-checklist missing Sólido states/transitions"
-grep -F -q "no flag soup" "$QC" || fail "quality-checklist missing no flag soup"
-grep -F -q "Plans layout" "$QC" || fail "quality-checklist missing Plans layout"
-grep -F -q "archive-on-finish" "$QC" || fail "quality-checklist missing archive-on-finish"
-grep -F -q "docs/plans/<github-login>" "$QC" || fail "quality-checklist missing docs/plans/<github-login>"
-grep -F -q "_archive" "$QC" || fail "quality-checklist missing _archive"
-grep -F -q "Provenance grouping" "$QC" || fail "quality-checklist missing Provenance grouping"
-grep -F -q -- "--group-by provenance" "$QC" || fail "quality-checklist missing --group-by provenance"
-grep -F -q "never invent" "$QC" || fail "quality-checklist missing never invent"
-grep -F -q "bot/agent" "$QC" || fail "quality-checklist missing bot/agent"
-grep -F -q "Vibe-proof-auditor bridge" "$QC" || fail "quality-checklist missing Vibe-proof-auditor bridge"
-grep -F -q "vibe-proof HITL propose" "$QC" || fail "quality-checklist missing vibe-proof HITL propose"
-grep -F -q "no silent auto-run" "$QC" || fail "quality-checklist missing no silent auto-run"
-grep -F -q "strong living architecture" "$QC" || fail "quality-checklist missing strong living architecture"
-grep -F -q "Pstack plan bridge" "$QC" || fail "quality-checklist missing Pstack plan bridge"
-grep -F -q "pstack HITL propose" "$QC" || fail "quality-checklist missing pstack HITL propose"
-grep -F -q "subtract-before-add" "$QC" || fail "quality-checklist missing subtract-before-add"
-grep -F -q "with checkpoint" "$QC" || fail "quality-checklist missing with checkpoint"
-ok "quality-checklist … + team + living-claims + go/no-go + p2p + §2 Mínimo + production-harden DoD + Sólido states/transitions + Plans layout + Provenance grouping + Vibe-proof-auditor bridge + Pstack plan bridge present"
 
 PT="$SKILL_DIR/references/plan-template.md"
 grep -F -q "Implementation bridge" "$PT" || fail "plan-template missing Implementation bridge section"
@@ -384,70 +114,6 @@ for label in Real Dual Local Demo Partial Planned Unknown Index; do
   grep -F -q "\`$label\`" "$ST" || fail "status-taxonomy missing label: $label"
 done
 ok "status-taxonomy labels present"
-
-AT="$SKILL_DIR/references/audit-template.md"
-for concept in "OK" "Partial" "Missing" "Contradicted" "Unverifiable" "Claims matrix" "Code inventory" "Severity" "anchor.path" "Go/no-go" "living-claims CI"; do
-  grep -F -q -- "$concept" "$AT" || fail "audit-template missing: $concept"
-done
-ok "audit-template verdicts + living-claims severity/anchor + go/no-go token present"
-
-LC="$SKILL_DIR/references/living-claims.md"
-for concept in \
-  "anchor.path" \
-  "severity" \
-  "critical" \
-  "Contradicted" \
-  "truth score" \
-  "audit-claims" \
-  "diff-first" \
-  "whole matrix" \
-  "--list-claims" \
-  "--upsert-claims" \
-  "--record-haken" \
-  "--cascade-recommend" \
-  "--group-by provenance" \
-  "Narrative comments" \
-  "fact-vs-changed-symbol" \
-  "Domain invariants" \
-  "no greenwash"
-do
-  grep -F -qi -- "$concept" "$LC" || fail "living-claims.md missing: $concept"
-done
-ok "living-claims.md wire-format anchors present"
-
-P2P="$SKILL_DIR/references/prototype-to-production.md"
-for concept in \
-  "generates" \
-  "audits" \
-  "out-of-scope (captain)" \
-  "Problem / scope / non-goals" \
-  "Domain invariants" \
-  "Context diagram" \
-  "Data inventory" \
-  "Threat model 1-pager" \
-  "ADRs" \
-  "Definition of Done" \
-  "Runbooks SEV" \
-  "Gate A/B signed" \
-  "This page is the SSOT"
-do
-  grep -F -q -- "$concept" "$P2P" || fail "prototype-to-production.md missing: $concept"
-done
-ok "prototype-to-production.md Appendix A honesty map present"
-
-DISC="$SKILL_DIR/references/skill-discovery.md"
-for concept in \
-  "Cold-start survey heuristics" \
-  "Readme.md" \
-  "*adr*" \
-  "TableHeadRenderer" \
-  "examples/**" \
-  "survey-docs.sh" \
-  "Skill-runtime scripts"
-do
-  grep -F -q -- "$concept" "$DISC" || fail "skill-discovery.md missing: $concept"
-done
-ok "skill-discovery.md cold-start survey heuristics present"
 
 RUNTIME="$SKILL_DIR/scripts"
 [[ -f "$RUNTIME/survey-docs.sh" ]] || fail "missing skill-tree scripts/survey-docs.sh"
@@ -480,8 +146,6 @@ grep -F -q "audit-claims.sh" "$ROOT/.github/workflows/docs-audit.yml" \
 if grep -E -q 'run:.*--(list-changed|list-claims|upsert-claims|record-haken|cascade-recommend|group-by)' "$ROOT/.github/workflows/docs-audit.yml"; then
   fail "docs-audit.yml must not invoke change-set helpers (CI gate is whole-matrix)"
 fi
-grep -E -q '\[x\].*\.github/workflows/docs-audit\.yml' "$ROOT/docs/plans/knowledge-os/README.md" \
-  || fail "knowledge-os plan must mark the GitHub Actions example AC satisfied (docs-audit.yml)"
 ok "audit-claims.sh present (air-gapped, ships with skill tree) + example docs-audit whole-matrix gate"
 
 [[ -x "$RUNTIME/ci-surface.sh" ]] || fail "missing skill-tree scripts/ci-surface.sh"
@@ -497,12 +161,6 @@ if grep -E -q '\b(curl|wget|nc)\b|https?://' "$RUNTIME/audit-claims.sh"; then
 fi
 ok "ci-surface.sh ships with the skill tree; Actions example kept; audit-claims.sh still air-gapped"
 
-PT="$SKILL_DIR/references/plan-template.md"
-for concept in "Promotion" "Acceptance criteria" "Open questions" "MVP scope" "docs/features" "Next actions" "Cold-agent readable" "docs/plans/<github-login>" "_archive" "archive-on-finish" "Pstack bake" "falsifiable" "structurally distinct" "independently verifiable"; do
-  grep -F -q -- "$concept" "$PT" || fail "plan-template missing: $concept"
-done
-ok "plan-template promotion path + Plans layout + pstack bake present"
-
 grep -F -q "Surface coverage" "$SKILL_DIR/references/agents-md-template.md" || \
   fail "agents-md-template missing Surface coverage"
 grep -F -q "code wins" "$SKILL_DIR/references/agents-md-template.md" || \
@@ -517,12 +175,6 @@ grep -F -q "docs/ops/go-nogo.md" "$SKILL_DIR/references/agents-md-template.md" |
   fail "agents-md-template missing Go/no-go docs/ops/go-nogo.md link"
 ok "agents-md-template has Plans + Surface coverage + Package index + Team + Go/no-go + code wins"
 
-TG="$SKILL_DIR/references/team-governance.md"
-for concept in "docs/team" "OWNERS.md" "approval-notes" "create" "link" "Integrate-first" "anti-wiki"; do
-  grep -F -q -- "$concept" "$TG" || fail "team-governance.md missing: $concept"
-done
-ok "team-governance.md create/link + integrate-first present"
-
 grep -F -q "Owner" "$SKILL_DIR/references/team-owners-template.md" || \
   fail "team-owners-template missing Owner"
 grep -F -q "Approved by" "$SKILL_DIR/references/team-approval-notes-template.md" || \
@@ -531,21 +183,6 @@ grep -F -q "last approved" "$SKILL_DIR/references/team-approval-notes-template.m
   grep -F -q "Last approved" "$SKILL_DIR/references/team-approval-notes-template.md" || \
   fail "team-approval-notes-template missing last approved"
 ok "team owner + approval-notes templates present"
-
-GN="$SKILL_DIR/references/go-nogo-template.md"
-for concept in \
-  "Gate A" \
-  "Gate B" \
-  "N/A justificado" \
-  "residual-risk" \
-  "cannot be Go" \
-  "living-claims CI" \
-  "docs/ops/go-nogo.md" \
-  "human captain"
-do
-  grep -F -q -- "$concept" "$GN" || fail "go-nogo-template.md missing: $concept"
-done
-ok "go-nogo-template.md Gate A/B + residual-risk + dual-plane present"
 
 # Template telemetry was withdrawn from the skill surface (does not serve north star).
 [[ ! -f "$SKILL_DIR/references/template-telemetry.md" ]] \
@@ -563,6 +200,27 @@ grep -F -q "Next actions" "$SKILL_DIR/references/feature-readme-template.md" || 
 ok "feature-readme-template has Canonical authority + Cold-agent readable"
 
 echo "$NAME_VAL" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$' || fail "name violates agentskills.io pattern"
+
+# Truth checks that run before the behavioral suite: relative doc links and
+# the repo's own claims matrix. Both are air-gapped.
+bash "$ROOT/scripts/check-contract.sh" || fail "contract manifest failed"
+bash "$ROOT/scripts/check-doc-links.sh" || fail "doc link check failed"
+python3 "$ROOT/scripts/check-doc-anchors.py" || fail "doc anchor check failed"
+if [[ -f "$ROOT/docs/audit/claims-matrix.md" ]]; then
+  bash "$RUNTIME/audit-claims.sh" "$ROOT" || fail "claims matrix gate failed"
+  ok "claims matrix gate passes (critical Contradicted = 0)"
+fi
+
+if command -v shellcheck >/dev/null 2>&1; then
+  shellcheck -S warning \
+    "$ROOT/install.sh" \
+    "$ROOT"/scripts/*.sh \
+    "$SKILL_DIR"/scripts/*.sh \
+    "$SKILL_DIR"/scripts/lib/*.sh || fail "shellcheck failed"
+  ok "shellcheck clean (warning level)"
+else
+  echo "… shellcheck not installed locally (release-gate runs it)"
+fi
 
 HARDEN="$ROOT/scripts/test-skill-hardening.sh"
 if [[ -f "$HARDEN" ]]; then

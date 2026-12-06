@@ -21,7 +21,7 @@ Scale Documentation Manager past single-package repos: detect multi-package tree
 | Mode wiring | [modes.md §0.4](../../../skills/documentation-manager/references/modes.md#04-monorepo-hubs-v22-slice-b), §2.1, §2.2b, §6.1, §7.1 | Procedure |
 | Core rule | [SKILL.md](../../../skills/documentation-manager/SKILL.md) rule 22 | Index |
 | Hub template | [agents-md-template.md](../../../skills/documentation-manager/references/agents-md-template.md) Package index | Consumer shape |
-| Detector CLI | [scripts/detect-packages.sh](../../../scripts/detect-packages.sh) | Optional helper |
+| Detector CLI | [scripts/detect-packages.sh](../../../skills/documentation-manager/scripts/detect-packages.sh) | Optional helper |
 | Fixtures | `scripts/fixtures/monorepo-thin/` | Hardening |
 
 ## Acceptance criteria
@@ -37,7 +37,7 @@ Scale Documentation Manager past single-package repos: detect multi-package tree
 | Kind | Surface | Notes |
 |------|---------|-------|
 | Skill procedure | skill-discovery Monorepo hubs; modes §0.4 | **Real** |
-| CLI | `scripts/detect-packages.sh` | **Real** — package paths per line |
+| CLI | `skills/documentation-manager/scripts/detect-packages.sh` | **Real** — package paths per line |
 | Fixtures | monorepo-thin | **Real** |
 | Package version | **2.2.0** | |
 
@@ -61,4 +61,4 @@ flowchart LR
 
 - Umbrella plan: [phase-2-bridge](../../plans/phase-2-bridge/README.md)  
 - Prior: [polyglot-mvp](../polyglot-mvp/README.md)  
-- Next: team governance · template telemetry  
+- Next: team governance · living claims  

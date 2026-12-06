@@ -987,7 +987,7 @@ provenance_bucket() {
   local low
   low=$(printf '%s' "$ident" | tr '[:upper:]' '[:lower:]')
   case "$low" in
-    *"[bot]"*|*"dependabot"*|*"github-actions"*|*"github actions"*|*"cursor[bot]"*|*"cursor-agent"*|*"cursoragent"*)
+    *"[bot]"*|*"dependabot"*|*"github-actions"*|*"github actions"*|*"cursor-agent"*|*"cursoragent"*)
       printf '%s\n' "bot/agent"
       return
       ;;
@@ -1311,7 +1311,7 @@ parse_result="$(
   ' "$MATRIX"
 )"
 
-while IFS=$'\t' read -r status cid verdict sev; do
+while IFS=$'\t' read -r status cid _ _; do
   [[ -z "${status:-}" ]] && continue
   if [[ "$status" == "FAIL" ]]; then
     FAILS=$((FAILS + 1))

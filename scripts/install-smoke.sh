@@ -75,7 +75,7 @@ echo "→ No-local-clone install path (git clone fallback)"
 RAW="$TMPDIR/raw"
 mkdir -p "$RAW"
 cp -R "$ROOT/skills" "$RAW/skills"
-( cd "$RAW" && git init -q && git add -A && git -c user.email=smoke@local -c user.name=smoke commit -qm smoke )
+( cd "$RAW" && git init -q -b main && git add -A && git -c user.email=smoke@local -c user.name=smoke commit -qm smoke )
 INSTALLER="$TMPDIR/installer"
 mkdir -p "$INSTALLER"
 cp "$INSTALL_SH" "$INSTALLER/install.sh"
@@ -92,6 +92,26 @@ done
 [[ -f "$FAKE_HOME_RAW/.agents/skills/documentation-manager/references/modes.md" ]] \
   || { echo "FAIL: clone install missing references"; exit 1; }
 echo "✓ Clone fallback install path OK"
+
+echo "→ Clone fallback cleans its temp tree (no leaked clones)"
+LEAKBIN="$TMPDIR/leak-bin"
+LEAKTMP="$TMPDIR/leak-tmp"
+mkdir -p "$LEAKBIN" "$LEAKTMP" "$TMPDIR/fakehome-leak/.claude"
+cat > "$LEAKBIN/mktemp" <<'EOF'
+#!/usr/bin/env bash
+if [[ "${1:-}" == "-d" ]]; then
+  exec /usr/bin/mktemp -d "${MKTMP_BASE:?}/tmp.XXXXXX"
+fi
+exec /usr/bin/mktemp
+EOF
+chmod +x "$LEAKBIN/mktemp"
+HOME="$TMPDIR/fakehome-leak" PATH="$LEAKBIN:$PATH" MKTMP_BASE="$LEAKTMP" \
+  DOCUMENTATION_MANAGER_REPO="file://${RAW}" bash "$INSTALL_SH" >/dev/null 2>&1
+LEAKS=$(find "$LEAKTMP" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')
+[[ "$LEAKS" -eq 0 ]] || { echo "FAIL: installer leaked $LEAKS temp tree(s)"; exit 1; }
+[[ -f "$TMPDIR/fakehome-leak/.claude/skills/documentation-manager/SKILL.md" ]] \
+  || { echo "FAIL: leak check install missing SKILL.md"; exit 1; }
+echo "✓ Clone fallback leaves no temp tree"
 
 echo "→ Re-run (idempotent)"
 HOME="$FAKE_HOME" bash "$INSTALL_SH" 2>&1 | cat

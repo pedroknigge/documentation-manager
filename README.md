@@ -3,12 +3,12 @@
 ### Living knowledge for codebases — so agents and humans stop guessing.
 
 <p align="center">
-  <strong>v2.6.0</strong> · <a href="https://agentskills.io">Agent Skill</a> · MIT
+  <strong>v2.6.1</strong> · <a href="https://agentskills.io">Agent Skill</a> · MIT
 </p>
 
 <p align="center">
   <a href="#install"><img src="https://img.shields.io/badge/install-npx%20skills-111827?style=for-the-badge" alt="Install" /></a>
-  <a href="./skills/documentation-manager/SKILL.md"><img src="https://img.shields.io/badge/skill-2.6.0-0ea5e9?style=for-the-badge" alt="Skill version" /></a>
+  <a href="./skills/documentation-manager/SKILL.md"><img src="https://img.shields.io/badge/skill-2.6.1-0ea5e9?style=for-the-badge" alt="Skill version" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=for-the-badge" alt="License" /></a>
 </p>
 
@@ -116,78 +116,37 @@ cd documentation-manager
 
 ## Try this prompt
 
-First run or a later audit/sync — copy and paste. Same [honest stage](#honest-stage): you ask; the agent follows the playbook. [AS-IS vs TO-BE (§6.8)](./skills/documentation-manager/references/modes.md#who-wins-as-is-vs-to-be) · [stale comments (§6.10)](./skills/documentation-manager/references/modes.md#610-narrative-comments-report-first) stay report-only.
-
 ```text
 Use /documentation-manager in this repo.
 
 1) Audit docs vs code (diff-first; full-tree only if the diff is useless).
-2) AS-IS = what the code says. TO-BE = the latest living plan/claim per topic; mark the rest Superseded.
+2) AS-IS = what the code says. TO-BE = one living plan/claim per topic; mark the rest Superseded.
 3) Update the claims matrix. Do not invent code. Do not auto-commit.
 4) If you see stale narrative comments in the change set, report them; do not rewrite them.
 5) At the end: what changed, what you left alone, and what needs my OK.
 ```
 
----
-
 ## How it writes (when you ask)
 
-For **whole-project** work, the skill picks **how hard** it should write:
+**Whole project:** `integrate` (index the docs that exist) · `audit` (diff-first claims matrix) · `from-zero` (full KB from code, old docs = hypothesis).
+**Named feature:** `plan` → `docs/plans/<github-login>/<slug>/` · `feature` → `docs/features/<slug>/` · `promote` when implementation lands.
 
-| | Intent | Best when you want… | Writing style |
-|---|--------|---------------------|---------------|
-| **1** | **integrate** | Better navigation on docs that already exist | Index · coverage · gaps · links — *no parallel vision/requirements rewrite* |
-| **2** | **audit** | To know if the docs still match the **change set** | Diff-first claims matrix: `OK` · `Partial` · `Missing` · `Contradicted` |
-| **3** | **from-zero** | A full knowledge base from scratch | Core set inferred from **code** (or a short greenfield interview); old docs = hypothesis only |
-
-For a **named feature**, you don’t need Intent at all — **feature autopilot** chooses:
-
-| | Mode | Lands in | When |
-|---|------|----------|------|
-| **A** | **plan** | `docs/plans/<github-login>/<slug>/` | New idea / epic / no solid code yet |
-| **B** | **feature** | `docs/features/<slug>/` | Code exists (or pack refresh) |
-| **C** | **promote** | plan → feature pack | Implementation landed |
-
-Lifecycle modes:
-
-`bootstrap` · `adopt` · `audit` · `plan` · `feature` · `sync` · `roadmap`
-
-Before it writes a byte, the skill announces scope so you can course-correct:
-
-```text
-Scope · Mode · Intent · Variant · Maturity · Out · Slug
-```
-
-Default **non-writes** on plan/feature: no product-vision/requirements rewrite, no unrelated ADRs — even if you never listed them.
-
-Slash command: **`/documentation-manager`**. Or just talk:
-
-<details>
-<summary><strong>Plain-language examples</strong></summary>
+Before writing, it announces `Scope · Mode · Intent · Maturity · Out · Slug`. Default non-writes: no product-vision/requirements rewrite, no unrelated ADRs. **No auto-commit.**
 
 | You say | It leans toward |
 |---------|-----------------|
-| *“Bootstrap docs for this greenfield SaaS.”* | bootstrap / from-zero |
-| *“Nueva feature: team invitations.”* | **plan** → `docs/plans/<github-login>/team-invitations/` |
-| *“Documentá el módulo checkout en src/checkout.”* | **feature pack** + hub link |
-| *“Promové el plan de team invitations.”* | plan → `docs/features/…` |
-| *“We changed billing webhooks — sync the docs.”* | surgical sync |
-| *“Audit docs vs code — do we still tell the truth?”* | audit + claims matrix (**diff-first**) |
-| *“Full knowledge base under `test/`, don’t touch prod docs.”* | from-zero · sandbox |
-| *“Improve and index what we already have.”* | integrate (mature default) |
-| *“Gate passed — sync the docs.”* / *“after ark-check”* | **ArkGate bridge** → scoped audit/sync |
-| *“Implementá team invitations”* / *“generá stubs”* | plan/pack + **Implementation bridge** (stubs opt-in) |
-| *“Spike: rate-limit exploration”* | plan **Kind: spike** (thin + open questions) |
-| *“Generate the knowledge dashboard”* | static HTML view of docs (markdown SSOT) |
-| *“This is a pnpm monorepo — index packages.”* | **Monorepo hubs** → root map + package index |
-| *“Python / Go stack — don’t assume Node.”* | **Polyglot** stack detection + layout tables |
-| *“Add docs/team owners for this module.”* | **Team governance** (optional OWNERS + notes) |
-| *“Nueva feature X”* on a repo with code but weak architecture | **plan** + one **vibe-proof HITL** propose (never auto-run) |
-| *“Nueva feature X”* when pstack / `/architect` is on the host | **plan** + **pstack bake** + one **pstack HITL** propose (never auto-run) |
-
-</details>
-
----
+| “Bootstrap docs for this greenfield SaaS.” | bootstrap / from-zero |
+| “Nueva feature: team invitations.” | **plan** → `docs/plans/<github-login>/team-invitations/` |
+| “Documentá el módulo checkout.” | **feature pack** + hub link |
+| “Promové el plan de team invitations.” | plan → `docs/features/…` |
+| “We changed billing webhooks — sync the docs.” | surgical sync |
+| “Audit docs vs code — do we still tell the truth?” | audit + claims matrix (**diff-first**) |
+| “Full knowledge base under `test/`, don’t touch prod docs.” | from-zero · sandbox |
+| “Gate passed — sync the docs.” | **ArkGate bridge** → scoped audit/sync |
+| “Implementá team invitations” / “generá stubs” | plan/pack + **Implementation bridge** (stubs opt-in) |
+| “This is a pnpm monorepo — index packages.” | **Monorepo hubs** → root map + package index |
+| “Python / Go stack — don’t assume Node.” | **Polyglot** stack detection + layout tables |
+| “Add docs/team owners for this module.” | **Team governance** (optional OWNERS + notes) |
 
 ## What lands in your tree
 
@@ -195,89 +154,28 @@ Slash command: **`/documentation-manager`**. Or just talk:
 project-root/
 ├── AGENTS.md                 ← single hub for humans + agents
 └── docs/
-    ├── product-vision.md
-    ├── requirements.md
-    ├── architecture.md
-    ├── roadmap.md
-    ├── audit/
-    │   └── claims-matrix.md  ← when you ask for truth
-    ├── plans/
-    │   └── team-invitations/ ← new work before code
-    │       └── README.md
-    ├── team/                 ← optional (v2.3): OWNERS + approval notes
-    │   ├── OWNERS.md
-    │   └── approval-notes.md
-    ├── ops/                  ← optional (v2.5.4): go/no-go Gate A/B trail
-    │   └── go-nogo.md
-    ├── decisions/
-    │   └── ADR-001-….md
-    └── features/
-        └── checkout/
-            ├── README.md
-            └── design.md
+    ├── product-vision.md · requirements.md · architecture.md · roadmap.md
+    ├── audit/claims-matrix.md
+    ├── plans/<github-login>/<slug>/README.md
+    ├── features/<slug>/README.md
+    ├── team/                 ← optional: OWNERS + approval notes
+    ├── ops/go-nogo.md        ← optional: Gate A/B trail
+    └── decisions/            ← ADRs
 ```
 
-Monorepos (v2.2): root hub stays a **map + package index**; optional hub/docs per package.  
-Sandbox runs can mirror the same shape under a path like `test/` — marked **non-SSOT**, with a plan to promote later.
+Monorepos: the root hub stays a **map + package index**; packages may have their own hub/docs. Sandbox runs can mirror this under `test/` and stay **non-SSOT** until promoted.
 
----
+## Pair with
 
-## Pair with ArkGate
-
-**ArkGate** keeps **code** inside the architecture contract. **Documentation Manager** keeps the **narrative** honest against that code.
-
-| | ArkGate | Documentation Manager |
-|--|---------|------------------------|
-| Owns | layers, gates, violations | hub, plans, features, claims matrix |
-| Truth | contract + source | code wins on doc claims |
-| After a change | `ark-check` / `/ark-loop` | bridge: post-gate **sync** or **audit** |
-
-When the skill sees `ark.config.json`, `ark-check`, `.ark/`, or ark host skills, it **enriches** inventory and, after a gate, offers a scoped docs pass. **No Ark → no-op** (never required). Residual violations become claim debt — docs are not rewritten to excuse broken architecture.
-
-Procedure: [skills/documentation-manager/references/arkgate-bridge.md](./skills/documentation-manager/references/arkgate-bridge.md)
-
----
-
-## Pair with vibe-proof-auditor
-
-**vibe-proof-auditor** is the sibling production-readiness auditor. **Documentation Manager** stays the docs owner.
-
-In **plan mode**, if the tree already has auditable code and architecture docs are weak or missing, the skill asks **once** (HITL): run vibe-proof and fold findings into the plan’s acceptance / MVP / next actions? **Strong living architecture** or **no code** → it does not ask. It never auto-runs. An explicit “close gaps” / “listo para prod” / “asegurá huecos” (or a vibe-proof flag) is the only internal call.
-
-Procedure: [skills/documentation-manager/references/vibe-proof-bridge.md](./skills/documentation-manager/references/vibe-proof-bridge.md)
-
----
-
-## Pair with pstack
-
-**pstack** (`/architect`, `/figure-it-out`) is the sibling design stack. **Documentation Manager** stays the docs owner.
-
-In **plan mode**, the skill always applies a portable **pstack bake** (subtract-before-add, falsifiable acceptance, verifiable next actions, two approaches on one-way doors) so hosts without the plugin still get the rules. When those skills are present, it asks **once** (HITL): run `/architect` (or `/figure-it-out` for large ambiguous work) **with checkpoint** and fold findings into the plan? It never auto-runs. Absent plugin → bake only.
-
-Procedure: [skills/documentation-manager/references/pstack-bridge.md](./skills/documentation-manager/references/pstack-bridge.md)
-
----
+| Companion | Boundary | Procedure |
+|-----------|----------|-----------|
+| **ArkGate** | Code contract vs narrative truth. Detect `ark.config.json`, then offer one scoped docs pass after a gate. | [arkgate-bridge.md](./skills/documentation-manager/references/arkgate-bridge.md) |
+| **vibe-proof-auditor** | Production-readiness audit vs docs ownership. One HITL offer in plan mode; never auto-runs. | [vibe-proof-bridge.md](./skills/documentation-manager/references/vibe-proof-bridge.md) |
+| **pstack** | Design stack vs docs ownership. Always applies the portable bake; one HITL offer when the plugin is present. | [pstack-bridge.md](./skills/documentation-manager/references/pstack-bridge.md) |
 
 ## This repository
 
-> This folder is the **skill package** (source of truth under `skills/documentation-manager/`), not a product app that *consumes* the skill. Install it into other projects; only dogfood bootstrap here on purpose.
-
-```text
-skills/documentation-manager/
-  SKILL.md                 ← agents load this first
-  references/              ← modes, templates, audit, quality bar
-  scripts/                 ← runtime CLI ships WITH the skill (npx included)
-    audit-claims.sh        ← CI gate + on-demand parse / persist / record / cascade-recommend (not a daemon)
-    ci-surface.sh          ← detect/read docs-audit CI surface (Actions and/or Vercel)
-    detect-stack.sh        ← polyglot
-    detect-packages.sh     ← monorepo
-    survey-docs.sh         ← finds Readme.md, real ADRs only, skips examples unless you ask
-    generate-docs-dashboard.sh
-install.sh                 ← optional mirror to extra agent homes + uninstall
-scripts/                   ← maintainer-only: validate, tests, smoke, fixtures
-```
-
-**Developers of the skill**
+This is the **skill package**, not a product app that consumes the skill. Behavior lives in `skills/documentation-manager/`; runtime scripts ship with it; `scripts/` is maintainer-only.
 
 ```bash
 ./scripts/validate-skill.sh
@@ -285,27 +183,15 @@ scripts/                   ← maintainer-only: validate, tests, smoke, fixtures
 ./scripts/install-smoke.sh
 ```
 
-Publishing notes → [PUBLISH.md](./PUBLISH.md) · Behavior source → [SKILL.md](./skills/documentation-manager/SKILL.md)
+Publishing → [PUBLISH.md](./PUBLISH.md) · Behavior → [SKILL.md](./skills/documentation-manager/SKILL.md)
 
-Philosophy in one line:
-
-> **Code owns *how* and whether a claim is true.  
-> Docs own *what*, *why*, and *what’s next* — and never override the code.**
-
----
+> **Code owns *how* and whether a claim is true. Docs own *what*, *why*, and *what’s next* — and never override the code.**
 
 ## History
 
-Version notes, shipped packs, and epics live **off** this page:
+[CHANGELOG](./CHANGELOG.md) · [shipped packs](./AGENTS.md#features-shipped-skill-behavior) · [roadmap](./docs/roadmap.md) · [plans](./docs/plans/) · [adoption](./docs/adoption-matrix.md) · [anonymous dogfood stats](./docs/sales-stats.json)
 
-| | |
-|--|--|
-| **Releases** | [CHANGELOG.md](./CHANGELOG.md) |
-| **Shipped packs** | [AGENTS.md](./AGENTS.md#features-shipped-skill-behavior) |
-| **Roadmap / plans** | [docs/roadmap.md](./docs/roadmap.md) · [docs/plans/](./docs/plans/) |
-| **Adoption** | [docs/adoption-matrix.md](./docs/adoption-matrix.md) |
-| **Sales / dogfood** | [docs/sales-stats.json](./docs/sales-stats.json) — anonymous aggregates also back or lower README claims when evidence changes (code wins; no target names) |
-| **Upgrade** | `npx skills add` (or re-run `./install.sh` for extra agent homes). One source: the skill tree ships its own `scripts/`. · [skill-discovery.md](./skills/documentation-manager/references/skill-discovery.md) |
+Upgrade with `npx skills add` (or re-run `./install.sh` for extra agent homes). One source: the skill tree ships its own `scripts/`.
 
 ---
 

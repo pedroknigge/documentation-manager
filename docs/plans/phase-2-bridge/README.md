@@ -262,7 +262,7 @@ Versions are **not** locked; adjust at ship time.
 |------|------|--------|
 | Stack tables | `references/skill-discovery.md` | Real |
 | Modes | `references/modes.md` §0.3, §2.1, §6.1, §7.1 | Real |
-| Detector | `scripts/detect-stack.sh` | Real |
+| Detector | `skills/documentation-manager/scripts/detect-stack.sh` | Real |
 | Fixtures | `scripts/fixtures/python-thin-repo`, `go-thin-repo` | Real |
 | Feature pack | `docs/features/polyglot-mvp/` | Real |
 
@@ -272,7 +272,7 @@ Versions are **not** locked; adjust at ship time.
 |------|------|--------|
 | Monorepo tables | `references/skill-discovery.md` Monorepo hubs | Real |
 | Modes | `references/modes.md` §0.4, §2.1, §2.2b, §6.1, §7.1 | Real |
-| Detector | `scripts/detect-packages.sh` | Real |
+| Detector | `skills/documentation-manager/scripts/detect-packages.sh` | Real |
 | Hub template | `agents-md-template.md` Package index | Real |
 | Fixture | `scripts/fixtures/monorepo-thin/` | Real |
 | Feature pack | `docs/features/monorepo-hubs/` | Real |

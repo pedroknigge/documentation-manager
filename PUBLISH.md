@@ -65,7 +65,6 @@ Version must match across:
 - `README.md` badge + `vX.Y.Z` heading
 - `AGENTS.md` status line
 - `CHANGELOG.md` section for that version
-- `docs/adoption-matrix.md` version line (when cutting a major)
 
 ### Cutting a release
 
@@ -76,7 +75,7 @@ git tag -a vX.Y.Z -m "documentation-manager skill vX.Y.Z — <one-line narrative
 git push origin main --tags   # only when you intend to publish
 ```
 
-Past cuts (2.0.0 … 2.5.29) are already tagged: `git tag -l 'v*'`. What changed in each is in [CHANGELOG.md](CHANGELOG.md) and [docs/roadmap.md](docs/roadmap.md). Do not re-tag or rewrite history.
+Past cuts (2.0.0 … 2.6.0) are already tagged: `git tag -l 'v*'`. What changed in each is in [CHANGELOG.md](CHANGELOG.md) and [docs/roadmap.md](docs/roadmap.md). Do not re-tag or rewrite history.
 
 Users upgrade with one command — the runtime CLI ships **inside** the skill tree, so `npx` carries it (no wipe order; `./install.sh` is order-safe and only mirrors to extra agent homes):
 
@@ -93,10 +92,15 @@ Record new installs in [docs/adoption-matrix.md](./docs/adoption-matrix.md).
 1. Edit skill files under `skills/documentation-manager/`
 2. Bump `metadata.version` in `SKILL.md` (and README/AGENTS/CHANGELOG)
 3. Run the **pre-release gate** above
-4. Commit and push — users: **npx first**, then `install.sh` (npx last wipes `scripts/`)
+4. Commit and push. Users upgrade in either order: `npx` and `install.sh` are order-safe since v2.6 (the runtime lives inside the skill tree; no wipe step)
 
 ## Notes
 
 - Keep `SKILL.md` under ~500 lines; put detail in `references/`.
+- Prose contract: add required anchors to `scripts/contract.tsv` (one row per file + token). `validate-skill.sh` checks the manifest.
 - Do not commit local agent dirs (see `.gitignore`).
 - Fixtures live under `scripts/fixtures/` (see that folder’s README).
+- Pin the classic installer to a tag when you need a reproducible clone:
+  `DOCUMENTATION_MANAGER_REF=vX.Y.Z ./install.sh` (default is `main`). The
+  `curl | bash` form still trusts the URL it is fetched from; use a tagged
+  `install.sh` URL if you need the script and the clone at the same tag.

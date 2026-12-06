@@ -1,6 +1,6 @@
 # AGENTS.md — documentation-manager (skill package)
 
-**Status:** skill development repo · last updated 2026-11-27 · skill version **2.6.0**
+**Status:** skill development repo · last updated 2026-12-06 · skill version **2.6.1**
 
 ## What this folder is
 
@@ -38,13 +38,13 @@ documentation-manager/          ← this git root (skill development)
 1. Read this hub and `skills/documentation-manager/SKILL.md` before changing skill behavior.
 2. Edit the skill under **`skills/documentation-manager/`** (not a random consumer `docs/` tree).
 3. Keep install paths, `PUBLISH.md`, and `README.md` aligned when the package surface changes.
-4. Run `./scripts/validate-skill.sh` after structural or content changes to the skill tree.
+4. Run `./scripts/validate-skill.sh` after structural or content changes to the skill tree. New required prose anchors go in `scripts/contract.tsv` (one row), not another grep loop.
 5. Do **not** auto-commit or auto-push.
 6. Write skill body / ecosystem-facing docs in **English** (ecosystem compatibility). User-facing generated content from the skill follows the **user's language** when the skill runs on a target project.
 7. If asked to "document this project" **inside this repo**, clarify first: document the **skill package** (meta), or only change skill templates — do not invent a fake product vision for an app that does not exist.
 8. Strategic direction for *this* package lives in [docs/roadmap.md](docs/roadmap.md) and [docs/plans/](docs/plans/). Do not invent a fake product roadmap for a consumer app.
 
-## Release cadence (locked, v2.6.0)
+## Release cadence (locked)
 
 The release process must stay lighter than the change. **No PR for data rows:** dogfood/telemetry rows (`docs/sales-stats.json`) and trivial content updates land as **direct commits to `main`** — no PR, no review ceremony, no version bump, no CHANGELOG entry. **Version bumps only on behavior change:** a new semver (minor or patch) exists only when the skill's behavior for consumers changes; the CHANGELOG records it in **one entry per version**. **No per-batch disclaimers** ("not a new major", "glance version") — if that caveat matters, the version was wrong.
 
@@ -92,7 +92,7 @@ The release process must stay lighter than the change. **No PR for data rows:** 
 | Skill hardening | [docs/plans/skill-hardening/README.md](docs/plans/skill-hardening/README.md) | Shipped → feature pack | 10× / v2 |
 | **Phase 2 Bridge** | [docs/plans/phase-2-bridge/README.md](docs/plans/phase-2-bridge/README.md) | **Shipped** (A–D complete, v2.4.0) | Bridge |
 | Knowledge OS | [docs/plans/knowledge-os/README.md](docs/plans/knowledge-os/README.md) | **First increment** (living-claims v0 + CI audit, v2.5.0); epic continues toward 100× | 100× (post-Bridge) |
-| Vercel CI surface | [docs/plans/pedroknigge/vercel-ci/PLAN.md](docs/plans/pedroknigge/vercel-ci/PLAN.md) | **In progress** (Approach A on this branch, v2.5.22) | CI surface |
+| Vercel CI surface | [docs/plans/pedroknigge/_archive/vercel-ci/PLAN.md](docs/plans/pedroknigge/_archive/vercel-ci/PLAN.md) | **Shipped** (v2.5.22); plan archived | CI surface |
 
 *(Historical plans in this repo stay at `docs/plans/<slug>/` — no bulk migrate. **New** writes: `docs/plans/<github-login>/<slug>/`; finished → `_archive/<slug>/`. Promote to `docs/features/<slug>/` when behavior lands in the skill tree.)*
 

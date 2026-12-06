@@ -50,4 +50,4 @@ Give consumer repos a minimal **docs/team/** surface: who owns what, and optiona
 
 - Umbrella: [phase-2-bridge](../../plans/phase-2-bridge/README.md)  
 - Prior: [polyglot-mvp](../polyglot-mvp/README.md) · [monorepo-hubs](../monorepo-hubs/README.md)  
-- Next: template telemetry (Slice D)  
+- Next: living claims (v2.5)  

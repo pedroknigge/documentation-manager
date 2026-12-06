@@ -1,7 +1,7 @@
 ---
 name: documentation-manager
 description: >
-  v2.6.0 — Use when bootstrapping, completing, updating, or auditing project
+  v2.6.1 — Use when bootstrapping, completing, updating, or auditing project
   documentation: AGENTS.md + docs/, ADRs, roadmap, plans, features, claims
   matrix, docs CI. Triggers: "document this project", "bootstrap docs",
   "sync docs", "audit docs", "docs vs code", "from zero", "new feature",
@@ -10,7 +10,7 @@ description: >
 license: MIT
 metadata:
   author: pedroknigge
-  version: "2.6.0"
+  version: "2.6.1"
 ---
 
 # Documentation Manager
