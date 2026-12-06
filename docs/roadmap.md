@@ -2,7 +2,7 @@
 
 > Hub: [AGENTS.md](../AGENTS.md) · Planes: [docs/plans/](./plans/)  
 > **Producto:** Agent Skill (knowledge base viva, agent-first). No es una app de producto genérica.  
-> **Última actualización:** 2026-11-10 · **Versión actual:** 2.5.24
+> **Última actualización:** 2026-12-05
 
 ## Principios (axiomas)
 
@@ -42,7 +42,7 @@
 
 ## Fases
 
-### Fase 0 — Consolidar v1.3 (ahora)
+### Fase 0 — Consolidar v1.3 (complete)
 
 **Meta:** base sólida, dogfood del propio repo, cero deuda de packaging.
 
@@ -53,6 +53,8 @@
 - [x] Dogfood: validate + hardening + install-smoke gates
 - [x] Matriz de adopción ([adoption-matrix.md](./adoption-matrix.md))
 
+<a id="fase-1--10--v20--1-2-meses"></a>
+<a id="fase-1--10--v20--complete"></a>
 ### Fase 1 — 10× / v2.0 — **COMPLETE**
 
 **Meta:** de “herramienta útil al pedirla” a “siempre presente y proactiva”.  
@@ -142,37 +144,9 @@ Impacto en “code wins + zero maintenance cost”
 | Dependencia de un host de agentes | Contratos estables SKILL.md + MCP cuando exista |
 | Competencia (Mintlify, Swimm, Notion) | Diferenciador: code wins + ArkGate + agent-native |
 
-## Releases (hipótesis)
+## Historial de releases
 
-| Release | Contiene | Gate de salida |
-|---------|----------|----------------|
-| **1.3.x** | Fixes, meta-docs, dogfood | validate + smoke verdes |
-| **1.4** | Bridge ArkGate MVP (procedure + post-gate sync/audit) | **Shipped** 2026-07-15 |
-| **1.5** | Autopilot 2.0 (Kind + Implementation bridge; stubs opt-in) | **Shipped** 2026-07-15 |
-| **1.6** | Knowledge dashboard HTML opcional | **Shipped** 2026-07-15 |
-| **1.7** | Skill hardening (fixtures, discovery) | **Shipped** 2026-07-15 |
-| **2.0** | 10× package: matrix + CHANGELOG + rollup of 1.4–1.7 | **Shipped** 2026-07-15 |
-| **2.1** | Polyglot MVP (Slice A) | **Shipped** 2026-07-17 — [polyglot-mvp](./features/polyglot-mvp/README.md) |
-| **2.2** | Monorepo hubs (Slice B) | **Shipped** 2026-07-17 — [monorepo-hubs](./features/monorepo-hubs/README.md) |
-| **2.3** | Team governance (Slice C) | **Shipped** 2026-07-17 — [team-governance](./features/team-governance/README.md) |
-| **2.4** | Template telemetry (Slice D) + Fase 2 Bridge complete | **Shipped** 2026-07-17 — [template-telemetry](./features/template-telemetry/README.md) |
-| **2.5** | Knowledge OS **first increment** (living claims v0 + local CI audit) | **Shipped** 2026-08-30 — [living-claims](./features/living-claims/README.md); toward 100×, not a second 10× |
-| **2.5.6** | P1 §2 Mínimo pack (propose + presence audit) | **Shipped** 2026-09-08 — [modes.md §16](../skills/documentation-manager/references/modes.md#16-product-domain-minimo); not a KOS leap |
-| **2.5.10** | Cold-agent readable bar (file-alone intent) | **Shipped** 2026-09-08 — [modes.md §19](../skills/documentation-manager/references/modes.md#19-cold-agent-readable); not a KOS leap |
-| **2.5.11** | Plans creator folder + archive-on-finish | **Shipped** 2026-09-08 — [modes.md §20](../skills/documentation-manager/references/modes.md#20-plans-layout); not a KOS leap |
-| **2.5.12** | Audit/report group-by provenance (owner + git opt-in) | **Shipped** 2026-09-08 — [modes.md §6.11](../skills/documentation-manager/references/modes.md#611-provenance-grouping-opt-in-report); not a KOS leap; not a second owner regime |
-| **2.5.13** | Anonymous dogfood sales-stats first live row | **Shipped** 2026-09-09 — [sales-stats.json](./sales-stats.json); not a KOS leap |
-| **2.5.14** | `--base` commit-ish HITL exit 2 (finding A) | **Shipped** 2026-09-09 — [modes.md §6.0](../skills/documentation-manager/references/modes.md#60-change-set-diff-first); finding B still HITL; not a KOS leap |
-| **2.5.15** | Plan ↔ vibe-proof-auditor HITL propose | **Shipped** 2026-09-09 — [modes.md §21](../skills/documentation-manager/references/modes.md#21-vibe-proof-auditor-bridge); not a KOS leap; not a product merge |
-| **2.5.16** | Anonymous dogfood sales-stats second live row | **Shipped** 2026-09-12 — [sales-stats.json](./sales-stats.json); `stack_misdetect` boarded as #45; not a KOS leap |
-| **2.5.17** | Cargo-primary detect-stack + Cargo workspace packages (#45) | **Shipped** 2026-09-12 — no `rust` MVP token; `unknown` + gap; [skill-discovery.md](../skills/documentation-manager/references/skill-discovery.md); not a KOS leap |
-| **2.5.18** | Anonymous dogfood sales-stats third live row | **Shipped** 2026-09-15 — [sales-stats.json](./sales-stats.json); expected `empty_changeset` / `missing_matrix` / `cascade_noop` / `docs_universe_escape`; not a KOS leap |
-| **2.5.19** | Plan ↔ pstack bake + HITL propose | **Shipped** 2026-09-17 — [modes.md §22](../skills/documentation-manager/references/modes.md#22-pstack-plan-bridge); not a KOS leap; not a product merge |
-| **2.5.20** | Anonymous dogfood sales-stats fourth live row | **Shipped** 2026-09-18 — [sales-stats.json](./sales-stats.json); actionable `stack_unknown` boarded as #51; expected `empty_changeset` / `missing_matrix` / `cascade_noop` / `docs_universe_escape`; not a KOS leap |
-| **2.5.21** | go.work is a Go stack signal (#51) | **Shipped** 2026-09-18 — same `go` MVP token as root `go.mod`; [skill-discovery.md](../skills/documentation-manager/references/skill-discovery.md); not a KOS leap; not a new token |
-| **2.5.22** | Vercel as a docs-audit CI surface | **Shipped** 2026-11-04 — `ci-surface.sh` beside `.github/workflows/docs-audit.yml`; [vercel-ci](./features/vercel-ci/README.md); not a KOS leap |
-| **2.5.23** | Anonymous dogfood sales-stats fifth live row | **Shipped** 2026-11-06 — [sales-stats.json](./sales-stats.json); expected `empty_changeset` / `missing_matrix` / `cascade_noop`; not a KOS leap |
-| **2.5.24** | Anonymous dogfood sales-stats sixth live row | **Shipped** 2026-11-10 — [sales-stats.json](./sales-stats.json); actionable `stack_unknown` (nested-only manifest) boarded as #56; expected `empty_changeset` / `missing_matrix` / `cascade_noop`; not a KOS leap |
+El historial completo vive en [CHANGELOG.md](../CHANGELOG.md). Este roadmap no duplica versiones ni tablas de release: fases, estado actual y non-goals.
 
 ## Cómo usar este roadmap
 

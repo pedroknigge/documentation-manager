@@ -23,7 +23,7 @@ Turn documentation claims into **machine-anchored** rows (path / optional symbol
 | Matrix template | [audit-template.md](../../../skills/documentation-manager/references/audit-template.md) | Columns |
 | Modes | [modes.md §6](../../../skills/documentation-manager/references/modes.md#6-audit-project-or-feature) · [§13](../../../skills/documentation-manager/references/modes.md#13-living-claims--ci-structural-audit-v25) | Wiring |
 | Core rule | [SKILL.md](../../../skills/documentation-manager/SKILL.md) rule 24 | Index |
-| Local CI gate | `scripts/audit-claims.sh` + `.github/workflows/docs-audit.yml` + opt-in Vercel `buildCommand` (`ci-surface.sh`, v2.5.22) | Real CLI / example GHA / Vercel surface |
+| Local CI gate | `skills/documentation-manager/scripts/audit-claims.sh` + `.github/workflows/docs-audit.yml` + opt-in Vercel `buildCommand` (`ci-surface.sh`, v2.5.22) | Real CLI / example GHA / Vercel surface |
 
 ## Acceptance criteria
 
@@ -41,7 +41,7 @@ Turn documentation claims into **machine-anchored** rows (path / optional symbol
 | ADR | `docs/adr/0001-living-claims-wire-format.md` | **Real** |
 | Procedure | `references/living-claims.md` | **Real** |
 | Template | `references/audit-template.md` | Extended columns |
-| CLI | `scripts/audit-claims.sh` | Air-gapped gate (same cut, scripts slice) |
+| CLI | `skills/documentation-manager/scripts/audit-claims.sh` | Air-gapped gate (same cut, scripts slice) |
 | CI example | `.github/workflows/docs-audit.yml` | Opt-in copy for consumers |
 | Package version | **2.5.0** | |
 

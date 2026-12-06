@@ -1,19 +1,19 @@
 # Plan: Vercel as a CI surface for docs-audit
 
-> **Plan (not SSOT implementation docs).** Captain named this file `PLAN.md` (design PR). [modes.md §20](../../../../skills/documentation-manager/references/modes.md#20-plans-layout) default index name is `README.md`. Do not add a second copy of this plan.  
-> Hub: [AGENTS.md](../../../../AGENTS.md)  
-> Related: [Roadmap](../../../roadmap.md) · living claims: [features/living-claims](../../../features/living-claims/README.md) · feature pack: [features/vercel-ci](../../../features/vercel-ci/README.md)  
+> **Plan (not SSOT implementation docs).** Captain named this file `PLAN.md` (design PR). [modes.md §20](../../../../../skills/documentation-manager/references/modes.md#20-plans-layout) default index name is `README.md`. Do not add a second copy of this plan.  
+> Hub: [AGENTS.md](../../../../../AGENTS.md)  
+> Related: [Roadmap](../../../../roadmap.md) · living claims: [features/living-claims](../../../../features/living-claims/README.md) · feature pack: [features/vercel-ci](../../../../features/vercel-ci/README.md)  
 > When this ships or lands in code, **promote** to a feature pack, then **archive-on-finish**.  
 > **Cold-agent readable:** intent, success, non-goals, and next actions are in this file. No chat leftover.  
 > **Pstack bake (always-on):** subtract-before-add, attack the premise, falsifiable acceptance, verifiable next actions, two structurally distinct approaches, experience first. Live `/architect` was **not** run.  
-> **Implementation** of Approach A is on this same plan path (skill **2.5.22**). The filename stays `PLAN.md`. Archive-on-finish waits until after merge. Do not tag a release from the PR branch.
+> **Implementation** of Approach A shipped in skill **2.5.22**. This plan was archived after merge (2026-12-05).
 
-**Status:** In progress  
+**Status:** Shipped  
 **Slug:** `vercel-ci`  
 **Kind:** new feature  
 **Owners:** Pedro (captain) · skill maintainers  
-**Last updated:** 2026-11-04  
-**Code path:** [`scripts/ci-surface.sh`](../../../../scripts/ci-surface.sh) · recipe [vercel-ci.md](../../../../skills/documentation-manager/references/vercel-ci.md) · gate unchanged: [`scripts/audit-claims.sh`](../../../../scripts/audit-claims.sh) · Actions example unchanged: [`.github/workflows/docs-audit.yml`](../../../../.github/workflows/docs-audit.yml)
+**Last updated:** 2026-12-05  
+**Code path:** [`skills/documentation-manager/scripts/ci-surface.sh`](../../../../../skills/documentation-manager/scripts/ci-surface.sh) · recipe [vercel-ci.md](../../../../../skills/documentation-manager/references/vercel-ci.md) · gate unchanged: [`skills/documentation-manager/scripts/audit-claims.sh`](../../../../../skills/documentation-manager/scripts/audit-claims.sh) · Actions example unchanged: [`.github/workflows/docs-audit.yml`](../../../../../.github/workflows/docs-audit.yml)
 
 ## Captain decision (2026-11-04)
 
@@ -31,7 +31,7 @@ Approach **A**. Locked defaults:
 | Status context | Exactly `Vercel` (pinned from a sanitized commit status whose description on success is `Deployment has completed`) |
 | Also pinned | Check-run app slug `vercel` (the `Vercel Preview Comments` check is not the deployment). Deployments created by `vercel[bot]` with environment `Preview` or `Production` |
 
-Identifying fields from the capture are not in this repo. See [scripts/fixtures/ci-surface/README.md](../../../../scripts/fixtures/ci-surface/README.md).
+Identifying fields from the capture are not in this repo. See [scripts/fixtures/ci-surface/README.md](../../../../../scripts/fixtures/ci-surface/README.md).
 
 ## Problem
 
@@ -55,11 +55,11 @@ The approved scope says “wherever the skill **reads, waits on, or generates** 
 
 | Verb in the request | What the repo actually does |
 |---------------------|-----------------------------|
-| **Generates** | It **ships a hand-written example**, [`.github/workflows/docs-audit.yml`](../../../../.github/workflows/docs-audit.yml). No script templates that file. [`install.sh`](../../../../install.sh) does **not** copy it into consumer repos (line 12: “CI copy stays opt-in”). |
-| **Reads** | It does **not** call the GitHub Checks API, the Statuses API, the Deployments API, or `gh pr checks`. The only `gh api` in the skill is login detection for plan folders (`gh api user -q .login` in [modes.md §20.2](../../../../skills/documentation-manager/references/modes.md#20-plans-layout)). |
+| **Generates** | It **ships a hand-written example**, [`.github/workflows/docs-audit.yml`](../../../../../.github/workflows/docs-audit.yml). No script templates that file. [`install.sh`](../../../../../install.sh) does **not** copy it into consumer repos (line 12: “CI copy stays opt-in”). |
+| **Reads** | It does **not** call the GitHub Checks API, the Statuses API, the Deployments API, or `gh pr checks`. The only `gh api` in the skill is login detection for plan folders (`gh api user -q .login` in [modes.md §20.2](../../../../../skills/documentation-manager/references/modes.md#20-plans-layout)). |
 | **Waits** | It does **not** poll. Nothing sleeps on a check or a deployment. |
 
-“CI is the gate” in [modes.md §13](../../../../skills/documentation-manager/references/modes.md#13-living-claims--ci-structural-audit-v25) means **the script’s exit code**, with the Actions file as the worked example. The skill is a procedure book plus that script. It is not a CI client.
+“CI is the gate” in [modes.md §13](../../../../../skills/documentation-manager/references/modes.md#13-living-claims--ci-structural-audit-v25) means **the script’s exit code**, with the Actions file as the worked example. The skill is a procedure book plus that script. It is not a CI client.
 
 So “native Vercel support” is two different products:
 
@@ -80,7 +80,7 @@ Vercel’s product named **Deployment Checks** is the **inverse** direction: Ver
   - Editing `audit-claims.sh` into a network client, a Vercel client, or a second parser.
   - Vercel Deployment Checks (Actions → Vercel promotion gate), `repository_dispatch` workflows, preview-comment bots, Vercel Agent code review.
   - GitLab, Bitbucket, and GitHub Enterprise Server (GHES needs Actions for Vercel’s Git integration, so a no-Actions GHES repo is not this surface).
-  - Auto-writing `vercel.json` or `package.json` into consumer repos (`install.sh` does not do this for the Actions example; [ADR-0002](../../../adr/0002-knowledge-enslavement-captain.md) captain / no silent override).
+  - Auto-writing `vercel.json` or `package.json` into consumer repos (`install.sh` does not do this for the Actions example; [ADR-0002](../../../../adr/0002-knowledge-enslavement-captain.md) captain / no silent override).
   - Polling until `READY`. A snapshot verdict of `pending` is enough; the caller may invoke again.
   - Treating the dashboard truth score, go/no-go Gate A/B, or narrative comments as this gate.
   - A plugin loader, provider registry, or per-host class hierarchy.
@@ -89,7 +89,7 @@ Vercel’s product named **Deployment Checks** is the **inverse** direction: Ver
   - Do not add a wrapper whose only body is `exec audit-claims.sh`. The public gate command stays `audit-claims.sh` with **no flags**.
   - Do not duplicate the matrix parser inside a CI module.
   - Do not teach the procedure a second exit-code table. Exit `0` / `1` / `2` stay defined only in `audit-claims.sh`.
-  - Do not add `curl` / `wget` / `https://` to `audit-claims.sh` (forbidden by [`scripts/validate-skill.sh`](../../../../scripts/validate-skill.sh) around the air-gap grep).
+  - Do not add `curl` / `wget` / `https://` to `audit-claims.sh` (forbidden by [`scripts/validate-skill.sh`](../../../../../scripts/validate-skill.sh) around the air-gap grep).
 
 ## MVP scope
 
@@ -116,39 +116,39 @@ Prove-it predicates. Checked rows are what `scripts/test-ci-surface.sh` and `scr
 
 ## Inventory (design pass, 2026-11-04)
 
-On the design pass, no file contained the string `vercel`, and nothing read GitHub checks. The rows below are that map. Implementation added `scripts/ci-surface.sh`, the recipe, and sanitized fixtures. `install.sh` now also ships `ci-surface.sh`. The Actions example and `audit-claims.sh` were not given a second parser.
+On the design pass, no file contained the string `vercel`, and nothing read GitHub checks. The rows below are that map. Implementation added `skills/documentation-manager/scripts/ci-surface.sh`, the recipe, and sanitized fixtures. `install.sh` now also ships `ci-surface.sh`. The Actions example and `audit-claims.sh` were not given a second parser.
 
 ### Gate process (reuse, do not fork)
 
 | Path | Role |
 |------|------|
-| [`scripts/audit-claims.sh`](../../../../scripts/audit-claims.sh) | The gate. Header and `usage()`: exit `0` pass or no matrix; exit `1` critical Contradicted; exit `2` usage. Change-set flags are explicit non-gates. Air-gapped. |
-| [`scripts/fixtures/claims-fail/docs/audit/claims-matrix.md`](../../../../scripts/fixtures/claims-fail/docs/audit/claims-matrix.md) | Real failing matrix (critical Contradicted `C-001`) already used by hardening tests. |
-| [`scripts/fixtures/claims-pass/docs/audit/claims-matrix.md`](../../../../scripts/fixtures/claims-pass/docs/audit/claims-matrix.md) | Real passing matrix. |
+| [`skills/documentation-manager/scripts/audit-claims.sh`](../../../../../skills/documentation-manager/scripts/audit-claims.sh) | The gate. Header and `usage()`: exit `0` pass or no matrix; exit `1` critical Contradicted; exit `2` usage. Change-set flags are explicit non-gates. Air-gapped. |
+| [`scripts/fixtures/claims-fail/docs/audit/claims-matrix.md`](../../../../../scripts/fixtures/claims-fail/docs/audit/claims-matrix.md) | Real failing matrix (critical Contradicted `C-001`) already used by hardening tests. |
+| [`scripts/fixtures/claims-pass/docs/audit/claims-matrix.md`](../../../../../scripts/fixtures/claims-pass/docs/audit/claims-matrix.md) | Real passing matrix. |
 
 ### Example Actions surface (keep)
 
 | Path | Role |
 |------|------|
-| [`.github/workflows/docs-audit.yml`](../../../../.github/workflows/docs-audit.yml) | Entire example. Triggers: `pull_request`, `push` to `main`/`master`, `workflow_dispatch`. Job name `Structural claims audit`. One step after checkout: `bash scripts/audit-claims.sh .`. Comment block forbids change-set flags. |
-| [`install.sh`](../../../../install.sh) lines 12, 40–71, 92–116 | Does not install the workflow. Runtime script list is `audit-claims.sh`, `detect-stack.sh`, `detect-packages.sh`, `survey-docs.sh`, `generate-docs-dashboard.sh`. The **curl** install path has an explicit reference-file list; a new `references/*.md` is **not** fetched unless that list grows. Local `rsync` copies the whole skill tree. |
-| [`scripts/install-smoke.sh`](../../../../scripts/install-smoke.sh) line 55 | Asserts the package-root workflow file exists. |
-| [`scripts/validate-skill.sh`](../../../../scripts/validate-skill.sh) ~488–511 | Air-gap grep on `audit-claims.sh`; workflow must invoke `audit-claims.sh` and must not pass change-set flags; knowledge-os plan must still mark the Actions example done. |
-| [`scripts/test-skill-hardening.sh`](../../../../scripts/test-skill-hardening.sh) ~1045–1068 | **Duplicates** those workflow assertions. An implementation that updates only one file will leave a red twin. |
+| [`.github/workflows/docs-audit.yml`](../../../../../.github/workflows/docs-audit.yml) | Entire example. Triggers: `pull_request`, `push` to `main`/`master`, `workflow_dispatch`. Job name `Structural claims audit`. One step after checkout: `bash scripts/audit-claims.sh .`. Comment block forbids change-set flags. |
+| [`install.sh`](../../../../../install.sh) lines 12, 40–71, 92–116 | Does not install the workflow. Runtime script list is `audit-claims.sh`, `detect-stack.sh`, `detect-packages.sh`, `survey-docs.sh`, `generate-docs-dashboard.sh`. The **curl** install path has an explicit reference-file list; a new `references/*.md` is **not** fetched unless that list grows. Local `rsync` copies the whole skill tree. |
+| [`scripts/install-smoke.sh`](../../../../../scripts/install-smoke.sh) line 55 | Asserts the package-root workflow file exists. |
+| [`scripts/validate-skill.sh`](../../../../../scripts/validate-skill.sh) ~488–511 | Air-gap grep on `audit-claims.sh`; workflow must invoke `audit-claims.sh` and must not pass change-set flags; knowledge-os plan must still mark the Actions example done. |
+| [`scripts/test-skill-hardening.sh`](../../../../../scripts/test-skill-hardening.sh) ~1045–1068 | **Duplicates** those workflow assertions. An implementation that updates only one file will leave a red twin. |
 
 ### Procedure text that names CI (update in the implementation phase, not here)
 
 | Path | What it says today |
 |------|--------------------|
-| [`skills/documentation-manager/SKILL.md`](../../../../skills/documentation-manager/SKILL.md) | Capability 24 and the “Living claims + CI audit” blurb: local `audit-claims.sh` / example `docs-audit` GHA is the gate. |
-| [`references/modes.md`](../../../../skills/documentation-manager/references/modes.md) §13 rule 5 and the announce line | Gate = non-zero from `audit-claims.sh` (example `docs-audit.yml`). Announce token `CI-gate: audit-claims`. |
-| [`references/living-claims.md`](../../../../skills/documentation-manager/references/living-claims.md) “CI (local / air-gapped)” | Copy the script; enable **the workflow** as a required check. Consumer `./scripts/audit-claims.sh` is the opt-in CI copy. |
-| [`references/skill-discovery.md`](../../../../skills/documentation-manager/references/skill-discovery.md) | Resolve scripts from the installed skill first; consumer `./scripts/` is the opt-in CI copy because `docs-audit.yml` needs a local script. |
-| [`references/audit-template.md`](../../../../skills/documentation-manager/references/audit-template.md) | “CI gate: fail if critical + Contradicted”. Follow-on checkbox wires “example `docs-audit` workflow” only. |
-| [`references/knowledge-dashboard.md`](../../../../skills/documentation-manager/references/knowledge-dashboard.md), [`references/quality-checklist.md`](../../../../skills/documentation-manager/references/quality-checklist.md), [`references/go-nogo-template.md`](../../../../skills/documentation-manager/references/go-nogo-template.md) | Point at `audit-claims.sh` / docs-audit as the gate and keep living-claims CI ≠ go/no-go. |
-| [`README.md`](../../../../README.md), [`docs/features/living-claims/README.md`](../../../features/living-claims/README.md), [`docs/plans/knowledge-os/README.md`](../../knowledge-os/README.md), [`docs/adr/0001-living-claims-wire-format.md`](../../../adr/0001-living-claims-wire-format.md) | Same contract: script is the gate, Actions file is the example, air-gapped, no SaaS. The knowledge-os checkbox that names `docs-audit.yml` is **already satisfied** and must stay satisfied. |
+| [`skills/documentation-manager/SKILL.md`](../../../../../skills/documentation-manager/SKILL.md) | Capability 24 and the “Living claims + CI audit” blurb: local `audit-claims.sh` / example `docs-audit` GHA is the gate. |
+| [`references/modes.md`](../../../../../skills/documentation-manager/references/modes.md) §13 rule 5 and the announce line | Gate = non-zero from `audit-claims.sh` (example `docs-audit.yml`). Announce token `CI-gate: audit-claims`. |
+| [`references/living-claims.md`](../../../../../skills/documentation-manager/references/living-claims.md) “CI (local / air-gapped)” | Copy the script; enable **the workflow** as a required check. Consumer `./scripts/audit-claims.sh` is the opt-in CI copy. |
+| [`references/skill-discovery.md`](../../../../../skills/documentation-manager/references/skill-discovery.md) | Resolve scripts from the installed skill first; consumer `./scripts/` is the opt-in CI copy because `docs-audit.yml` needs a local script. |
+| [`references/audit-template.md`](../../../../../skills/documentation-manager/references/audit-template.md) | “CI gate: fail if critical + Contradicted”. Follow-on checkbox wires “example `docs-audit` workflow” only. |
+| [`references/knowledge-dashboard.md`](../../../../../skills/documentation-manager/references/knowledge-dashboard.md), [`references/quality-checklist.md`](../../../../../skills/documentation-manager/references/quality-checklist.md), [`references/go-nogo-template.md`](../../../../../skills/documentation-manager/references/go-nogo-template.md) | Point at `audit-claims.sh` / docs-audit as the gate and keep living-claims CI ≠ go/no-go. |
+| [`README.md`](../../../../../README.md), [`docs/features/living-claims/README.md`](../../../../features/living-claims/README.md), [`docs/plans/knowledge-os/README.md`](../../../knowledge-os/README.md), [`docs/adr/0001-living-claims-wire-format.md`](../../../../adr/0001-living-claims-wire-format.md) | Same contract: script is the gate, Actions file is the example, air-gapped, no SaaS. The knowledge-os checkbox that names `docs-audit.yml` is **already satisfied** and must stay satisfied. |
 
-`scripts/detect-stack.sh` has no hosting / CI signal. Agents cannot “detect Vercel” today.
+`skills/documentation-manager/scripts/detect-stack.sh` has no hosting / CI signal. Agents cannot “detect Vercel” today.
 
 ### Platform facts the recipe and the reader must respect
 
@@ -182,7 +182,7 @@ Sources: [Deploying GitHub Projects with Vercel](https://vercel.com/docs/git/ver
 
 ## Approach A — one CI-surface module
 
-**Shape:** a single new deep module, `scripts/ci-surface.sh`, with two public verbs. GitHub Actions and Vercel are **internal** branches. Callers never see check-run JSON, deployment `readyState`, or status `context`.
+**Shape:** a single new deep module, `skills/documentation-manager/scripts/ci-surface.sh`, with two public verbs. GitHub Actions and Vercel are **internal** branches. Callers never see check-run JSON, deployment `readyState`, or status `context`.
 
 ```text
 ci-surface.sh detect [ROOT]
@@ -233,7 +233,7 @@ No change-set flags. `set -e` / `&&` so a failing audit does not start the frame
 
 | Path | Change |
 |------|--------|
-| `scripts/ci-surface.sh` | **New.** `detect`, `read`, `recipe`. Network only in `--live`, and only via `gh` (GitHub statuses, check-runs, deployments). No Vercel token on the default path. |
+| `skills/documentation-manager/scripts/ci-surface.sh` | **New.** `detect`, `read`, `recipe`. Network only in `--live`, and only via `gh` (GitHub statuses, check-runs, deployments). No Vercel token on the default path. |
 | `scripts/fixtures/vercel-no-actions/` | **New.** Fixture repo. No `.github/workflows`. |
 | `scripts/fixtures/ci-surface/*.json` | **New.** Sanitized status, check-run, and deployment payloads. |
 | `skills/documentation-manager/references/vercel-ci.md` | **New.** Short captain-facing recipe (copy the script, paste `buildCommand`, mark the status required, do not use `ignoreCommand` to skip the audit). Procedure detail stays in the script’s `--help`, not a second policy. |
@@ -483,8 +483,8 @@ Constraints on A, so it stays deep and small:
 | Area | Proposed path | Layer | Status |
 |------|---------------|-------|--------|
 | Entry | `references/vercel-ci.md` plus modes §13 sentence | Skill procedure | hypothesis |
-| Core | Approach A: `scripts/ci-surface.sh`. Approach B: the fenced filters in the reference | Package `scripts/` or prose | hypothesis |
-| Gate (unchanged) | `scripts/audit-claims.sh` | Existing deep module | real today |
+| Core | Approach A: `skills/documentation-manager/scripts/ci-surface.sh`. Approach B: the fenced filters in the reference | Package `scripts/` or prose | hypothesis |
+| Gate (unchanged) | `skills/documentation-manager/scripts/audit-claims.sh` | Existing deep module | real today |
 | Actions example (unchanged) | `.github/workflows/docs-audit.yml` | Example CI | real today |
 | Tests | `scripts/validate-skill.sh`, `scripts/test-skill-hardening.sh`, `scripts/fixtures/vercel-no-actions/` | Package tests | hypothesis |
 
@@ -507,7 +507,7 @@ When implementation starts or the surface is real in code:
 
 ## Related
 
-- Roadmap row: Knowledge OS first increment, local CI gate — [docs/roadmap.md](../../../roadmap.md). This plan does not move that row.
-- ADR: [0001 living-claims wire](../../../adr/0001-living-claims-wire-format.md) (gate contract) · [0002 captain](../../../adr/0002-knowledge-enslavement-captain.md) (no silent consumer writes).
-- Example to preserve: [`.github/workflows/docs-audit.yml`](../../../../.github/workflows/docs-audit.yml).
+- Roadmap row: Knowledge OS first increment, local CI gate — [docs/roadmap.md](../../../../roadmap.md). This plan does not move that row.
+- ADR: [0001 living-claims wire](../../../../adr/0001-living-claims-wire-format.md) (gate contract) · [0002 captain](../../../../adr/0002-knowledge-enslavement-captain.md) (no silent consumer writes).
+- Example to preserve: [`.github/workflows/docs-audit.yml`](../../../../../.github/workflows/docs-audit.yml).
 - Platform: [Vercel for GitHub](https://vercel.com/docs/git/vercel-for-github) · [Deployment Checks](https://vercel.com/docs/deployment-checks) (explicit non-goal).

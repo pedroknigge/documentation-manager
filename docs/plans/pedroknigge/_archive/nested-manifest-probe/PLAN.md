@@ -1,15 +1,15 @@
 # Plan: Bounded nested manifest probe (#56)
 
 > **Plan (not SSOT).** Captain chose **Approach A** (2026-11). Do not reopen B/C without HITL.  
-> Hub: [AGENTS.md](../../../../AGENTS.md) · Issue: [#56](https://github.com/pedroknigge/documentation-manager/issues/56)  
+> Hub: [AGENTS.md](../../../../../AGENTS.md) · Issue: [#56](https://github.com/pedroknigge/documentation-manager/issues/56)  
 > **Cold-agent readable:** intent, gate, multi-manifest rule, and acceptance live here.  
-> **Implementation** targets skill **2.5.25**. No tag from the PR branch.
+> **Implementation** shipped in skill **2.5.25**. This plan was archived after merge (2026-12-05).
 
-**Status:** In progress  
+**Status:** Shipped  
 **Slug:** `nested-manifest-probe`  
 **Owners:** Pedro (captain) · skill maintainers  
-**Last updated:** 2026-11-10  
-**Code path:** [`scripts/detect-stack.sh`](../../../../scripts/detect-stack.sh) · [`scripts/detect-packages.sh`](../../../../scripts/detect-packages.sh) · shared [`scripts/lib/nested-manifest-probe.sh`](../../../../scripts/lib/nested-manifest-probe.sh)
+**Last updated:** 2026-12-05  
+**Code path:** [`skills/documentation-manager/scripts/detect-stack.sh`](../../../../../skills/documentation-manager/scripts/detect-stack.sh) · [`skills/documentation-manager/scripts/detect-packages.sh`](../../../../../skills/documentation-manager/scripts/detect-packages.sh) · shared [`skills/documentation-manager/scripts/lib/nested-manifest-probe.sh`](../../../../../skills/documentation-manager/scripts/lib/nested-manifest-probe.sh)
 
 ## Problem
 
@@ -76,7 +76,7 @@ No “pick one arbitrary package” for stack when several exist — language se
 
 ## Verifiable next actions
 
-1. Add `scripts/lib/nested-manifest-probe.sh` + wire both detectors  
+1. Add `skills/documentation-manager/scripts/lib/nested-manifest-probe.sh` + wire both detectors  
 2. Add fixture + hardening asserts  
-3. Short note in [skill-discovery.md](../../../../skills/documentation-manager/references/skill-discovery.md) Polyglot / Monorepo sections  
+3. Short note in [skill-discovery.md](../../../../../skills/documentation-manager/references/skill-discovery.md) Polyglot / Monorepo sections  
 4. Version 2.5.25 + validate

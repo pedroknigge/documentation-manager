@@ -54,10 +54,8 @@ fi
 # Python package under src/*/ with __init__.py (common src layout)
 if [[ "$has_python" -eq 0 ]] && [[ -d "$ROOT/src" ]]; then
   shopt -s nullglob
-  for init in "$ROOT"/src/*/__init__.py; do
-    has_python=1
-    break
-  done
+  init_files=("$ROOT"/src/*/__init__.py)
+  [[ ${#init_files[@]} -gt 0 ]] && has_python=1
   shopt -u nullglob
 fi
 

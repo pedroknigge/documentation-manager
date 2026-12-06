@@ -1,0 +1,338 @@
+# Contract manifest — one row per (file, required token).
+# Checked by scripts/check-contract.sh; air-gapped.
+# file	concept	mode
+skills/documentation-manager/SKILL.md	Step 0	literal
+skills/documentation-manager/SKILL.md	feature	literal
+skills/documentation-manager/SKILL.md	AGENTS.md	literal
+skills/documentation-manager/SKILL.md	docs/features	literal
+skills/documentation-manager/SKILL.md	docs/plans	literal
+skills/documentation-manager/SKILL.md	bootstrap	literal
+skills/documentation-manager/SKILL.md	sync	literal
+skills/documentation-manager/SKILL.md	references/modes.md	literal
+skills/documentation-manager/SKILL.md	adopt-integrate	literal
+skills/documentation-manager/SKILL.md	Integrate-first	literal
+skills/documentation-manager/SKILL.md	Coverage matrix	literal
+skills/documentation-manager/SKILL.md	status-taxonomy	literal
+skills/documentation-manager/SKILL.md	Intent	literal
+skills/documentation-manager/SKILL.md	from-zero	literal
+skills/documentation-manager/SKILL.md	audit	literal
+skills/documentation-manager/SKILL.md	Code wins	literal
+skills/documentation-manager/SKILL.md	Feature autopilot	literal
+skills/documentation-manager/SKILL.md	Plan mode	literal
+skills/documentation-manager/SKILL.md	ArkGate bridge	literal
+skills/documentation-manager/SKILL.md	Implementation bridge	literal
+skills/documentation-manager/SKILL.md	Knowledge dashboard	literal
+skills/documentation-manager/SKILL.md	Skill hardening	literal
+skills/documentation-manager/SKILL.md	Polyglot stack detection	literal
+skills/documentation-manager/SKILL.md	Monorepo hubs	literal
+skills/documentation-manager/SKILL.md	Team governance	literal
+skills/documentation-manager/SKILL.md	docs/team	literal
+skills/documentation-manager/SKILL.md	Living claims	literal
+skills/documentation-manager/SKILL.md	Go/no-go	literal
+skills/documentation-manager/SKILL.md	§2 Mínimo	literal
+skills/documentation-manager/SKILL.md	production-harden	literal
+skills/documentation-manager/SKILL.md	Production-harden DoD	literal
+skills/documentation-manager/SKILL.md	Sólido states/transitions	literal
+skills/documentation-manager/SKILL.md	Cold-agent readable	literal
+skills/documentation-manager/SKILL.md	Plans layout	literal
+skills/documentation-manager/SKILL.md	docs/plans/<github-login>	literal
+skills/documentation-manager/SKILL.md	_archive	literal
+skills/documentation-manager/SKILL.md	Gate A	literal
+skills/documentation-manager/SKILL.md	audit-claims	literal
+skills/documentation-manager/SKILL.md	diff-first	literal
+skills/documentation-manager/SKILL.md	docs-universe	literal
+skills/documentation-manager/SKILL.md	§6.10	literal
+skills/documentation-manager/SKILL.md	evolved layout	literal
+skills/documentation-manager/SKILL.md	Silent structure rewrite	literal
+skills/documentation-manager/SKILL.md	prototype-to-production	literal
+skills/documentation-manager/SKILL.md	out-of-scope (captain)	literal
+skills/documentation-manager/SKILL.md	Provenance grouping	literal
+skills/documentation-manager/SKILL.md	--group-by provenance	literal
+skills/documentation-manager/SKILL.md	§6.11	literal
+skills/documentation-manager/SKILL.md	Vibe-proof-auditor bridge	literal
+skills/documentation-manager/SKILL.md	vibe-proof HITL	literal
+skills/documentation-manager/SKILL.md	no silent auto-run	literal
+skills/documentation-manager/SKILL.md	Pstack plan bridge	literal
+skills/documentation-manager/SKILL.md	pstack HITL	literal
+skills/documentation-manager/SKILL.md	subtract-before-add	literal
+skills/documentation-manager/references/modes.md	Detect doc maturity	literal
+skills/documentation-manager/references/modes.md	adopt-full	literal
+skills/documentation-manager/references/modes.md	adopt-integrate	literal
+skills/documentation-manager/references/modes.md	Coverage matrix	literal
+skills/documentation-manager/references/modes.md	Feature sizing	literal
+skills/documentation-manager/references/modes.md	Feature autopilot	literal
+skills/documentation-manager/references/modes.md	Mode: plan	literal
+skills/documentation-manager/references/modes.md	Always-on non-writes	literal
+skills/documentation-manager/references/modes.md	Promote plan	literal
+skills/documentation-manager/references/modes.md	ADR placement	literal
+skills/documentation-manager/references/modes.md	Promotion plan	literal
+skills/documentation-manager/references/modes.md	sandbox	literal
+skills/documentation-manager/references/modes.md	Intent selection	literal
+skills/documentation-manager/references/modes.md	from-zero	literal
+skills/documentation-manager/references/modes.md	Claims matrix	literal
+skills/documentation-manager/references/modes.md	Contradicted	literal
+skills/documentation-manager/references/modes.md	Code inventory	literal
+skills/documentation-manager/references/modes.md	Code wins	literal
+skills/documentation-manager/references/modes.md	ArkGate bridge	literal
+skills/documentation-manager/references/modes.md	Post-gate	literal
+skills/documentation-manager/references/modes.md	Kind refinement	literal
+skills/documentation-manager/references/modes.md	Implementation bridge	literal
+skills/documentation-manager/references/modes.md	Knowledge dashboard	literal
+skills/documentation-manager/references/modes.md	Polyglot stack detection	literal
+skills/documentation-manager/references/modes.md	Inventory by stack	literal
+skills/documentation-manager/references/modes.md	Monorepo hubs	literal
+skills/documentation-manager/references/modes.md	Package index	literal
+skills/documentation-manager/references/modes.md	package non-writes	literal
+skills/documentation-manager/references/modes.md	Team governance	literal
+skills/documentation-manager/references/modes.md	docs/team	literal
+skills/documentation-manager/references/modes.md	approval notes	literal
+skills/documentation-manager/references/modes.md	Living claims	literal
+skills/documentation-manager/references/modes.md	audit-claims	literal
+skills/documentation-manager/references/modes.md	anchor.path	literal
+skills/documentation-manager/references/modes.md	severity	literal
+skills/documentation-manager/references/modes.md	diff-first	literal
+skills/documentation-manager/references/modes.md	--list-changed	literal
+skills/documentation-manager/references/modes.md	--list-claims	literal
+skills/documentation-manager/references/modes.md	--upsert-claims	literal
+skills/documentation-manager/references/modes.md	--record-haken	literal
+skills/documentation-manager/references/modes.md	--cascade-recommend	literal
+skills/documentation-manager/references/modes.md	--group-by provenance	literal
+skills/documentation-manager/references/modes.md	bot/agent	literal
+skills/documentation-manager/references/modes.md	never invent owner	literal
+skills/documentation-manager/references/modes.md	Cascade verdicts	literal
+skills/documentation-manager/references/modes.md	Versklavungsprinzip	literal
+skills/documentation-manager/references/modes.md	for-review	literal
+skills/documentation-manager/references/modes.md	Reconcile classification	literal
+skills/documentation-manager/references/modes.md	regime change	literal
+skills/documentation-manager/references/modes.md	No living contradictions	literal
+skills/documentation-manager/references/modes.md	Who wins (AS-IS vs TO-BE)	literal
+skills/documentation-manager/references/modes.md	AS-IS	literal
+skills/documentation-manager/references/modes.md	TO-BE	literal
+skills/documentation-manager/references/modes.md	Domain invariants	literal
+skills/documentation-manager/references/modes.md	Recommend review	literal
+skills/documentation-manager/references/modes.md	Audience (closed)	literal
+skills/documentation-manager/references/modes.md	auto-assign	literal
+skills/documentation-manager/references/modes.md	Narrative comments	literal
+skills/documentation-manager/references/modes.md	fact-vs-changed-symbol	literal
+skills/documentation-manager/references/modes.md	auto-delete	literal
+skills/documentation-manager/references/modes.md	evolved layout	literal
+skills/documentation-manager/references/modes.md	Cold-start survey heuristics	literal
+skills/documentation-manager/references/modes.md	case-insensitive	literal
+skills/documentation-manager/references/modes.md	*adr*	literal
+skills/documentation-manager/references/modes.md	examples/**	literal
+skills/documentation-manager/references/modes.md	survey-docs.sh	literal
+skills/documentation-manager/references/modes.md	docs-universe	literal
+skills/documentation-manager/references/modes.md	Valid-but-huge	literal
+skills/documentation-manager/references/modes.md	remeasure	literal
+skills/documentation-manager/references/modes.md	Gate A	literal
+skills/documentation-manager/references/modes.md	Gate B	literal
+skills/documentation-manager/references/modes.md	N/A justificado	literal
+skills/documentation-manager/references/modes.md	residual-risk	literal
+skills/documentation-manager/references/modes.md	cannot be Go	literal
+skills/documentation-manager/references/modes.md	living-claims CI	literal
+skills/documentation-manager/references/modes.md	Prototype → production coverage	literal
+skills/documentation-manager/references/modes.md	out-of-scope (captain)	literal
+skills/documentation-manager/references/modes.md	§2 Mínimo	literal
+skills/documentation-manager/references/modes.md	killer assumptions	literal
+skills/documentation-manager/references/modes.md	Missing stays Missing	literal
+skills/documentation-manager/references/modes.md	JTBD	literal
+skills/documentation-manager/references/modes.md	Production-harden DoD	literal
+skills/documentation-manager/references/modes.md	production-harden	literal
+skills/documentation-manager/references/modes.md	Sólido states/transitions	literal
+skills/documentation-manager/references/modes.md	no flag soup	literal
+skills/documentation-manager/references/modes.md	Cold-agent readable	literal
+skills/documentation-manager/references/modes.md	as we discussed	literal
+skills/documentation-manager/references/modes.md	Plans layout	literal
+skills/documentation-manager/references/modes.md	docs/plans/<github-login>	literal
+skills/documentation-manager/references/modes.md	_archive	literal
+skills/documentation-manager/references/modes.md	gh api user -q .login	literal
+skills/documentation-manager/references/modes.md	archive-on-finish	literal
+skills/documentation-manager/references/modes.md	Vibe-proof-auditor bridge	literal
+skills/documentation-manager/references/modes.md	vibe-proof HITL propose	literal
+skills/documentation-manager/references/modes.md	strong living architecture	literal
+skills/documentation-manager/references/modes.md	no executable contract	literal
+skills/documentation-manager/references/modes.md	Pstack plan bridge	literal
+skills/documentation-manager/references/modes.md	pstack HITL propose	literal
+skills/documentation-manager/references/modes.md	subtract-before-add	literal
+skills/documentation-manager/references/modes.md	skip:absent	literal
+skills/documentation-manager/references/knowledge-dashboard.md	SSOT	literal
+skills/documentation-manager/references/knowledge-dashboard.md	generate-docs-dashboard	literal
+skills/documentation-manager/references/knowledge-dashboard.md	View only	literal
+skills/documentation-manager/references/knowledge-dashboard.md	gitignore	literal
+skills/documentation-manager/references/implementation-bridge.md	Stage B	literal
+skills/documentation-manager/references/implementation-bridge.md	opt-in	literal
+skills/documentation-manager/references/implementation-bridge.md	Placement	literal
+skills/documentation-manager/references/implementation-bridge.md	Promote checklist	literal
+skills/documentation-manager/references/implementation-bridge.md	hypothesis	literal
+skills/documentation-manager/references/implementation-bridge.md	Anti-hallucination	literal
+skills/documentation-manager/references/arkgate-bridge.md	Detection	literal
+skills/documentation-manager/references/arkgate-bridge.md	ark.config.json	literal
+skills/documentation-manager/references/arkgate-bridge.md	Post-gate	literal
+skills/documentation-manager/references/arkgate-bridge.md	code wins	literal
+skills/documentation-manager/references/arkgate-bridge.md	Contradicted	literal
+skills/documentation-manager/references/arkgate-bridge.md	no-op	literal
+skills/documentation-manager/references/vibe-proof-bridge.md	Detection	literal
+skills/documentation-manager/references/vibe-proof-bridge.md	Offer gates	literal
+skills/documentation-manager/references/vibe-proof-bridge.md	HITL propose	literal
+skills/documentation-manager/references/vibe-proof-bridge.md	no silent auto-run	literal
+skills/documentation-manager/references/vibe-proof-bridge.md	strong living architecture	literal
+skills/documentation-manager/references/vibe-proof-bridge.md	no executable contract	literal
+skills/documentation-manager/references/vibe-proof-bridge.md	not a second SSOT	literal
+skills/documentation-manager/references/pstack-bridge.md	Detection	literal
+skills/documentation-manager/references/pstack-bridge.md	HITL propose	literal
+skills/documentation-manager/references/pstack-bridge.md	no silent auto-run	literal
+skills/documentation-manager/references/pstack-bridge.md	not a second SSOT	literal
+skills/documentation-manager/references/pstack-bridge.md	subtract-before-add	literal
+skills/documentation-manager/references/pstack-bridge.md	with checkpoint	literal
+skills/documentation-manager/references/pstack-bridge.md	skip:absent	literal
+skills/documentation-manager/references/audit-template.md	OK	literal
+skills/documentation-manager/references/audit-template.md	Partial	literal
+skills/documentation-manager/references/audit-template.md	Missing	literal
+skills/documentation-manager/references/audit-template.md	Contradicted	literal
+skills/documentation-manager/references/audit-template.md	Unverifiable	literal
+skills/documentation-manager/references/audit-template.md	Claims matrix	literal
+skills/documentation-manager/references/audit-template.md	Code inventory	literal
+skills/documentation-manager/references/audit-template.md	Severity	literal
+skills/documentation-manager/references/audit-template.md	anchor.path	literal
+skills/documentation-manager/references/audit-template.md	Go/no-go	literal
+skills/documentation-manager/references/audit-template.md	living-claims CI	literal
+skills/documentation-manager/references/living-claims.md	anchor.path	literal-ci
+skills/documentation-manager/references/living-claims.md	severity	literal-ci
+skills/documentation-manager/references/living-claims.md	critical	literal-ci
+skills/documentation-manager/references/living-claims.md	Contradicted	literal-ci
+skills/documentation-manager/references/living-claims.md	truth score	literal-ci
+skills/documentation-manager/references/living-claims.md	audit-claims	literal-ci
+skills/documentation-manager/references/living-claims.md	diff-first	literal-ci
+skills/documentation-manager/references/living-claims.md	whole matrix	literal-ci
+skills/documentation-manager/references/living-claims.md	--list-claims	literal-ci
+skills/documentation-manager/references/living-claims.md	--upsert-claims	literal-ci
+skills/documentation-manager/references/living-claims.md	--record-haken	literal-ci
+skills/documentation-manager/references/living-claims.md	--cascade-recommend	literal-ci
+skills/documentation-manager/references/living-claims.md	--group-by provenance	literal-ci
+skills/documentation-manager/references/living-claims.md	Narrative comments	literal-ci
+skills/documentation-manager/references/living-claims.md	fact-vs-changed-symbol	literal-ci
+skills/documentation-manager/references/living-claims.md	Domain invariants	literal-ci
+skills/documentation-manager/references/living-claims.md	no greenwash	literal-ci
+skills/documentation-manager/references/skill-discovery.md	Cold-start survey heuristics	literal
+skills/documentation-manager/references/skill-discovery.md	Readme.md	literal
+skills/documentation-manager/references/skill-discovery.md	*adr*	literal
+skills/documentation-manager/references/skill-discovery.md	TableHeadRenderer	literal
+skills/documentation-manager/references/skill-discovery.md	examples/**	literal
+skills/documentation-manager/references/skill-discovery.md	survey-docs.sh	literal
+skills/documentation-manager/references/skill-discovery.md	Skill-runtime scripts	literal
+skills/documentation-manager/references/plan-template.md	Promotion	literal
+skills/documentation-manager/references/plan-template.md	Acceptance criteria	literal
+skills/documentation-manager/references/plan-template.md	Open questions	literal
+skills/documentation-manager/references/plan-template.md	MVP scope	literal
+skills/documentation-manager/references/plan-template.md	docs/features	literal
+skills/documentation-manager/references/plan-template.md	Next actions	literal
+skills/documentation-manager/references/plan-template.md	Cold-agent readable	literal
+skills/documentation-manager/references/plan-template.md	docs/plans/<github-login>	literal
+skills/documentation-manager/references/plan-template.md	_archive	literal
+skills/documentation-manager/references/plan-template.md	archive-on-finish	literal
+skills/documentation-manager/references/plan-template.md	Pstack bake	literal
+skills/documentation-manager/references/plan-template.md	falsifiable	literal
+skills/documentation-manager/references/plan-template.md	structurally distinct	literal
+skills/documentation-manager/references/plan-template.md	independently verifiable	literal
+skills/documentation-manager/references/team-governance.md	docs/team	literal
+skills/documentation-manager/references/team-governance.md	OWNERS.md	literal
+skills/documentation-manager/references/team-governance.md	approval-notes	literal
+skills/documentation-manager/references/team-governance.md	create	literal
+skills/documentation-manager/references/team-governance.md	link	literal
+skills/documentation-manager/references/team-governance.md	Integrate-first	literal
+skills/documentation-manager/references/team-governance.md	anti-wiki	literal
+skills/documentation-manager/references/go-nogo-template.md	Gate A	literal
+skills/documentation-manager/references/go-nogo-template.md	Gate B	literal
+skills/documentation-manager/references/go-nogo-template.md	N/A justificado	literal
+skills/documentation-manager/references/go-nogo-template.md	residual-risk	literal
+skills/documentation-manager/references/go-nogo-template.md	cannot be Go	literal
+skills/documentation-manager/references/go-nogo-template.md	living-claims CI	literal
+skills/documentation-manager/references/go-nogo-template.md	docs/ops/go-nogo.md	literal
+skills/documentation-manager/references/go-nogo-template.md	human captain	literal
+skills/documentation-manager/references/quality-checklist.md	Coverage matrix	literal
+skills/documentation-manager/references/quality-checklist.md	Mature-repo	literal
+skills/documentation-manager/references/quality-checklist.md	Snapshots	literal
+skills/documentation-manager/references/quality-checklist.md	Feature autopilot / plan	literal
+skills/documentation-manager/references/quality-checklist.md	Implementation bridge	literal
+skills/documentation-manager/references/quality-checklist.md	Intent / audit / from-zero	literal
+skills/documentation-manager/references/quality-checklist.md	ArkGate bridge	literal
+skills/documentation-manager/references/quality-checklist.md	Knowledge dashboard	literal
+skills/documentation-manager/references/quality-checklist.md	Polyglot stack detection	literal
+skills/documentation-manager/references/quality-checklist.md	Monorepo hubs	literal
+skills/documentation-manager/references/quality-checklist.md	Team governance	literal
+skills/documentation-manager/references/quality-checklist.md	Living claims	literal
+skills/documentation-manager/references/quality-checklist.md	Narrative comments	literal
+skills/documentation-manager/references/quality-checklist.md	fact-vs-changed-symbol	literal
+skills/documentation-manager/references/quality-checklist.md	silent structure rewrite	literal
+skills/documentation-manager/references/quality-checklist.md	Readme.md	literal
+skills/documentation-manager/references/quality-checklist.md	*adr*	literal
+skills/documentation-manager/references/quality-checklist.md	examples/**	literal
+skills/documentation-manager/references/quality-checklist.md	docs-universe	literal
+skills/documentation-manager/references/quality-checklist.md	remeasure	literal
+skills/documentation-manager/references/quality-checklist.md	Go/no-go	literal
+skills/documentation-manager/references/quality-checklist.md	Gate A	literal
+skills/documentation-manager/references/quality-checklist.md	residual-risk	literal
+skills/documentation-manager/references/quality-checklist.md	never invent a Sí	literal
+skills/documentation-manager/references/quality-checklist.md	Prototype → production	literal
+skills/documentation-manager/references/quality-checklist.md	out-of-scope (captain)	literal
+skills/documentation-manager/references/quality-checklist.md	§2 Mínimo	literal
+skills/documentation-manager/references/quality-checklist.md	JTBD	literal
+skills/documentation-manager/references/quality-checklist.md	killer assumptions	literal
+skills/documentation-manager/references/quality-checklist.md	Missing stays Missing	literal
+skills/documentation-manager/references/quality-checklist.md	Production-harden DoD	literal
+skills/documentation-manager/references/quality-checklist.md	no greenwash OK	literal
+skills/documentation-manager/references/quality-checklist.md	Sólido states/transitions	literal
+skills/documentation-manager/references/quality-checklist.md	no flag soup	literal
+skills/documentation-manager/references/quality-checklist.md	Plans layout	literal
+skills/documentation-manager/references/quality-checklist.md	archive-on-finish	literal
+skills/documentation-manager/references/quality-checklist.md	docs/plans/<github-login>	literal
+skills/documentation-manager/references/quality-checklist.md	_archive	literal
+skills/documentation-manager/references/quality-checklist.md	Provenance grouping	literal
+skills/documentation-manager/references/quality-checklist.md	--group-by provenance	literal
+skills/documentation-manager/references/quality-checklist.md	never invent	literal
+skills/documentation-manager/references/quality-checklist.md	bot/agent	literal
+skills/documentation-manager/references/quality-checklist.md	Vibe-proof-auditor bridge	literal
+skills/documentation-manager/references/quality-checklist.md	vibe-proof HITL propose	literal
+skills/documentation-manager/references/quality-checklist.md	no silent auto-run	literal
+skills/documentation-manager/references/quality-checklist.md	strong living architecture	literal
+skills/documentation-manager/references/quality-checklist.md	Pstack plan bridge	literal
+skills/documentation-manager/references/quality-checklist.md	pstack HITL propose	literal
+skills/documentation-manager/references/quality-checklist.md	subtract-before-add	literal
+skills/documentation-manager/references/quality-checklist.md	with checkpoint	literal
+skills/documentation-manager/references/skill-discovery.md	Polyglot stack detection	literal
+skills/documentation-manager/references/skill-discovery.md	pyproject.toml	literal
+skills/documentation-manager/references/skill-discovery.md	go.mod	literal
+skills/documentation-manager/references/skill-discovery.md	package.json	literal
+skills/documentation-manager/references/skill-discovery.md	Inventory by stack	literal
+skills/documentation-manager/references/skill-discovery.md	Docs layout guidance by stack	literal
+skills/documentation-manager/references/skill-discovery.md	Monorepo hubs	literal
+skills/documentation-manager/references/skill-discovery.md	Package index	literal
+skills/documentation-manager/references/skill-discovery.md	pnpm-workspace.yaml	literal
+skills/documentation-manager/references/skill-discovery.md	go.work	literal
+skills/documentation-manager/references/skill-discovery.md	Root hub = map	literal
+skills/documentation-manager/references/skill-discovery.md	multi-package	literal
+skills/documentation-manager/references/modes.md	Readme.md	literal
+skills/documentation-manager/references/modes.md	TableHeadRenderer	literal
+skills/documentation-manager/references/team-governance.md	last approved	literal
+skills/documentation-manager/references/go-nogo-template.md	Never invent a Sí	literal
+skills/documentation-manager/references/modes.md	alta	literal
+skills/documentation-manager/references/modes.md	baja/export	literal
+skills/documentation-manager/references/quality-checklist.md	alta	literal
+skills/documentation-manager/references/quality-checklist.md	baja/export	literal
+skills/documentation-manager/references/modes.md	no volver a prototipo	literal
+skills/documentation-manager/references/modes.md	no greenwash OK	literal
+skills/documentation-manager/references/quality-checklist.md	production-harden	literal
+skills/documentation-manager/references/quality-checklist.md	no volver a prototipo	literal
+skills/documentation-manager/references/modes.md	never invent domain states	literal
+skills/documentation-manager/references/quality-checklist.md	never invent domain states	literal
+skills/documentation-manager/references/modes.md	invent product intent	literal
+skills/documentation-manager/references/quality-checklist.md	Cold-agent readable	literal
+skills/documentation-manager/references/quality-checklist.md	as we discussed	literal
+skills/documentation-manager/references/quality-checklist.md	invent product intent	literal
+skills/documentation-manager/references/modes.md	never invent	literal
+skills/documentation-manager/references/modes.md	propose-owner-or-archive	literal
+skills/documentation-manager/references/modes.md	Provenance grouping	literal
+skills/documentation-manager/references/modes.md	no silent auto-run	literal
+skills/documentation-manager/references/quality-checklist.md	no executable contract	literal
+skills/documentation-manager/references/quality-checklist.md	skip:absent	literal
+skills/documentation-manager/references/quality-checklist.md	never invent product facts	literal

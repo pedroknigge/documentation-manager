@@ -14,6 +14,9 @@
 # (Gemini / Antigravity / Grok, Codex pointer) that `npx skills add` does not
 # cover, and provides --uninstall.
 #
+# Remote installs make ONE shallow clone, then delete it on exit. Pin a tag:
+#   DOCUMENTATION_MANAGER_REF=v2.6.0 ./install.sh
+#
 # Primary install stays: npx skills add pedroknigge/documentation-manager
 
 set -euo pipefail
@@ -34,37 +37,67 @@ green() { printf "\033[32m%s\033[0m\n" "$1"; }
 yellow(){ printf "\033[33m%s\033[0m\n" "$1"; }
 
 SCRIPT_DIR="$(cd -P "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || true)"
+SRC_ROOT=""
+SRC=""
+
+cleanup_src() {
+  if [[ -n "${SRC_ROOT:-}" && -d "${SRC_ROOT}" ]]; then
+    rm -rf "${SRC_ROOT}"
+  fi
+}
+trap cleanup_src EXIT
 
 have_local() {
   [[ -n "${SCRIPT_DIR}" && -f "${SCRIPT_DIR}/${SKILL_REL}/SKILL.md" ]]
 }
 
+# Resolve the skill tree ONCE. A remote install makes one shallow clone for
+# every destination home, then deletes it on exit.
+resolve_source() {
+  if have_local; then
+    SRC="${SCRIPT_DIR}/${SKILL_REL}"
+    return 0
+  fi
+  SRC_ROOT="$(mktemp -d)"
+  local ref="${DOCUMENTATION_MANAGER_REF:-main}"
+  git clone --quiet --depth 1 --branch "$ref" "$REPO" "$SRC_ROOT" \
+    || { echo "ERROR: could not clone $REPO at $ref (no network or bad ref?)" >&2; return 1; }
+  SRC="${SRC_ROOT}/${SKILL_REL}"
+  [[ -f "$SRC/SKILL.md" ]] || { echo "ERROR: clone has no skill tree at $SKILL_REL" >&2; return 1; }
+}
+
 # Copy the ONE skill tree (SKILL.md + references/ + scripts/) into destination.
+# Stage first, verify, then swap. A failed copy leaves the previous install intact.
 install_skill_tree() {
   local dest_parent="$1"
   local dest="${dest_parent}/${SKILL_NAME}"
-  local src
-  if have_local; then
-    src="${SCRIPT_DIR}/${SKILL_REL}"
-  else
-    # No local clone: shallow-clone once into a throwaway dir, use that tree.
-    src_root="$(mktemp -d)"
-    git clone --quiet --depth 1 "$REPO" "$src_root" \
-      || { echo "ERROR: could not clone $REPO (no network?)" >&2; return 1; }
-    src="${src_root}/${SKILL_REL}"
-  fi
+  local stage="${dest_parent}/.${SKILL_NAME}.tmp.$$"
+  local old="${dest_parent}/.${SKILL_NAME}.old.$$"
+
+  [[ -n "$SRC" ]] || { echo "ERROR: skill source not resolved" >&2; return 1; }
   mkdir -p "$dest_parent"
-  rm -rf "$dest"
-  mkdir -p "$dest"
+  rm -rf "$stage" "$old"
+  mkdir -p "$stage"
   if command -v rsync >/dev/null 2>&1; then
-    rsync -a --delete "${src}/" "$dest/"
+    rsync -a "${SRC}/" "$stage/"
   else
-    cp -R "${src}/." "$dest/"
+    cp -Rp "${SRC}/." "$stage/"
   fi
-  if [[ ! -f "$dest/SKILL.md" || ! -x "$dest/scripts/audit-claims.sh" ]]; then
+  if [[ ! -f "$stage/SKILL.md" || ! -x "$stage/scripts/audit-claims.sh" ]]; then
+    rm -rf "$stage"
     echo "ERROR: incomplete install at $dest" >&2
     return 1
   fi
+
+  if [[ -d "$dest" ]]; then
+    mv "$dest" "$old" || { rm -rf "$stage"; return 1; }
+  fi
+  if ! mv "$stage" "$dest"; then
+    [[ -d "$old" ]] && mv "$old" "$dest"
+    rm -rf "$stage"
+    return 1
+  fi
+  [[ -d "$old" ]] && rm -rf "$old"
   echo "$dest"
 }
 
@@ -124,6 +157,7 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
   cyan "→ documentation-manager skill uninstaller"
 else
   cyan "→ documentation-manager skill installer (v2.6 — mirrors the npx skill to extra agent homes)"
+  resolve_source || exit 1
 fi
 
 # ─── Claude Code ──────────────────────────────────────────────────────────────

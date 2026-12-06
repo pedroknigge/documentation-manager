@@ -24,10 +24,14 @@ ok "SKILL version: $VER"
 grep -q "v${VER}" "$ROOT/README.md" || fail "README.md missing v${VER}"
 grep -q "skill-${VER}" "$ROOT/README.md" || grep -q "skill-$VER" "$ROOT/README.md" \
   || fail "README.md badge missing skill-${VER}"
-grep -q "skill version \*\*${VER}\*\*" "$ROOT/AGENTS.md" \
-  || grep -q "**${VER}**" "$ROOT/AGENTS.md" \
+grep -Fq "skill version **${VER}**" "$ROOT/AGENTS.md" \
+  || grep -Fq "**${VER}**" "$ROOT/AGENTS.md" \
   || fail "AGENTS.md missing skill version ${VER}"
 ok "version sync README + AGENTS ↔ SKILL ($VER)"
+
+# One manifest, one loop: prose contract anchors from SKILL + references.
+bash "$ROOT/scripts/check-contract.sh" || fail "contract manifest failed"
+ok "contract manifest"
 
 # ─── Fixtures present ───────────────────────────────────────────────────────
 for f in thin-repo mature-repo no-docs-repo python-thin-repo go-thin-repo go-workspace-repo cargo-primary-repo monorepo-thin \
@@ -376,7 +380,7 @@ fi
 # same file, so a plain [[ -f README.md ]] check can never distinguish duplicates.
 # Count case-insensitive readme names instead: >1 means a real duplicate pair
 # (only possible on case-sensitive FS); <=1 preserves the fixture's intent.
-[[ "$(ls -1 "$SURVFIX" | grep -ic '^readme\.md$')" -le 1 ]] || fail "survey-heuristics must not also have a duplicate-case README.md"
+[[ "$(find "$SURVFIX" -maxdepth 1 -iname 'readme.md' | wc -l | tr -d ' ')" -le 1 ]] || fail "survey-heuristics must not also have a duplicate-case README.md"
 [[ -f "$SURVFIX/src/TableHeadRenderer.tsx" ]] || fail "survey-heuristics missing TableHeadRenderer.tsx"
 [[ -f "$SURVFIX/examples/Button.md" ]] || fail "survey-heuristics missing examples/Button.md"
 readme_out=$(bash "$SURVEY" --readme "$SURVFIX")
@@ -407,7 +411,7 @@ ok "survey-docs.sh CapCase README + tight ADR + examples/** excluded"
 GOLDEN="$FIX/golden/autopilot-cases.tsv"
 [[ -f "$GOLDEN" ]] || fail "missing golden TSV"
 GCOUNT=0
-while IFS=$'\t' read -r id signal mode path anchor || [[ -n "${id:-}" ]]; do
+while IFS=$'\t' read -r id _ _ _ anchor || [[ -n "${id:-}" ]]; do
   [[ -z "${id:-}" || "$id" =~ ^# ]] && continue
   [[ "$id" == "id" ]] && continue
   GCOUNT=$((GCOUNT + 1))
@@ -419,20 +423,6 @@ done < "$GOLDEN"
 ok "golden autopilot anchors ($GCOUNT cases)"
 
 # Explicit mode contracts that must not regress
-for pair in \
-  "Always-on non-writes:$MODES" \
-  "Kind refinement:$MODES" \
-  "Implementation bridge:$MODES" \
-  "ArkGate bridge:$MODES" \
-  "Knowledge dashboard:$MODES" \
-  "from-zero:$SKILL_FILE" \
-  "Code wins:$SKILL_FILE" \
-  "Feature autopilot:$SKILL_FILE"
-do
-  text=${pair%%:*}
-  file=${pair#*:}
-  grep -F -q -- "$text" "$file" || fail "missing contract '$text' in $file"
-done
 ok "core mode contracts present"
 
 # ─── Relative reference links from SKILL.md ──────────────────────────────────
@@ -502,28 +492,11 @@ ok "skill-discovery procedure present"
 ok "sync order honesty: npx first, then install.sh (wipe risk documented)"
 
 # ─── Gemini / Antigravity classic-install anchors ───────────────────────────
-for anchor in \
-  ".gemini/skills" \
-  ".gemini/config/skills" \
-  ".gemini/antigravity/skills"
-do
-  grep -F -q -- "$anchor" "$ROOT/install.sh" || fail "install.sh missing Gemini path: $anchor"
-done
 grep -F -q ".gemini/skills" "$DISC" || fail "skill-discovery missing Gemini skills path"
 grep -F -q ".gemini/skills" "$ROOT/README.md" || fail "README missing Gemini skills path"
 ok "Gemini / Antigravity install anchors (install.sh + honesty)"
 
 # ─── Polyglot stack detection anchors (Slice A) ──────────────────────────────
-for anchor in \
-  "Polyglot stack detection" \
-  "pyproject.toml" \
-  "go.mod" \
-  "package.json" \
-  "Inventory by stack" \
-  "Docs layout guidance by stack"
-do
-  grep -F -q -- "$anchor" "$DISC" || fail "skill-discovery missing polyglot anchor: $anchor"
-done
 grep -F -q "Polyglot stack detection" "$MODES" || fail "modes.md missing Polyglot stack detection"
 grep -F -q "Inventory by stack" "$MODES" || fail "modes.md missing Inventory by stack"
 grep -F -q "Stack detection first" "$MODES" || fail "modes.md from-zero missing Stack detection first"
@@ -533,16 +506,6 @@ grep -F -q "Polyglot stack detection" "$SKILL_DIR/references/quality-checklist.m
 ok "polyglot stack detection anchors (discovery + modes + SKILL + QC)"
 
 # ─── Monorepo hubs anchors (Slice B) ─────────────────────────────────────────
-for anchor in \
-  "Monorepo hubs" \
-  "Package index" \
-  "pnpm-workspace.yaml" \
-  "go.work" \
-  "Root hub = map" \
-  "multi-package"
-do
-  grep -F -q -- "$anchor" "$DISC" || fail "skill-discovery missing monorepo anchor: $anchor"
-done
 grep -F -q "Monorepo hubs" "$MODES" || fail "modes.md missing Monorepo hubs"
 grep -F -q "Package index" "$MODES" || fail "modes.md missing Package index"
 grep -F -q "package non-writes" "$MODES" || fail "modes.md missing package non-writes"
@@ -555,17 +518,6 @@ ok "monorepo hubs anchors (discovery + modes + SKILL + QC + hub template)"
 
 # ─── Cold-start survey heuristic anchors (issue #11) ─────────────────────────
 DISC="$SKILL_DIR/references/skill-discovery.md"
-for anchor in \
-  "Cold-start survey heuristics" \
-  "Readme.md" \
-  "*adr*" \
-  "TableHeadRenderer" \
-  "examples/**" \
-  "survey-docs.sh"
-do
-  grep -F -q -- "$anchor" "$DISC" || fail "skill-discovery missing survey anchor: $anchor"
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing survey anchor: $anchor"
-done
 grep -F -q "Cold-start survey heuristics" "$SKILL_FILE" \
   || fail "SKILL.md missing Cold-start survey heuristics"
 grep -F -q "Readme.md" "$SKILL_DIR/references/quality-checklist.md" \
@@ -579,19 +531,6 @@ ok "cold-start survey heuristic anchors (discovery + modes + SKILL + QC)"
 # ─── Team governance anchors (Slice C) ───────────────────────────────────────
 for f in team-governance.md team-owners-template.md team-approval-notes-template.md; do
   [[ -f "$SKILL_DIR/references/$f" ]] || fail "missing references/$f"
-done
-TG="$SKILL_DIR/references/team-governance.md"
-for anchor in \
-  "docs/team" \
-  "OWNERS.md" \
-  "approval-notes" \
-  "create" \
-  "link" \
-  "Integrate-first" \
-  "last approved" \
-  "anti-wiki"
-do
-  grep -F -q -- "$anchor" "$TG" || fail "team-governance missing anchor: $anchor"
 done
 grep -F -q "Owner" "$SKILL_DIR/references/team-owners-template.md" || fail "team-owners-template missing Owner"
 grep -F -q "Approved by" "$SKILL_DIR/references/team-approval-notes-template.md" \
@@ -1211,9 +1150,6 @@ grep -E -q '\[x\].*\.github/workflows/docs-audit\.yml' "$ROOT/docs/plans/knowled
   || fail "knowledge-os plan must mark the GitHub Actions example AC satisfied"
 LC="$SKILL_DIR/references/living-claims.md"
 [[ -f "$LC" ]] || fail "missing references/living-claims.md"
-for anchor in "anchor.path" "severity" "critical" "Contradicted" "audit-claims" "Domain invariants" "no greenwash"; do
-  grep -F -qi -- "$anchor" "$LC" || fail "living-claims.md missing: $anchor"
-done
 grep -F -q "Living claims" "$SKILL_FILE" || fail "SKILL.md missing Living claims"
 grep -F -q "Living claims" "$MODES" || fail "modes.md missing Living claims"
 grep -F -q "Narrative comments" "$MODES" || fail "modes.md missing Narrative comments"
@@ -1237,19 +1173,6 @@ ok "ci-surface detect/read + no-Actions Vercel build e2e"
 # ─── Go/no-go Gate A/B trail (v2.5.4) ────────────────────────────────────────
 GN="$SKILL_DIR/references/go-nogo-template.md"
 [[ -f "$GN" ]] || fail "missing references/go-nogo-template.md"
-for anchor in \
-  "Gate A" \
-  "Gate B" \
-  "N/A justificado" \
-  "residual-risk" \
-  "cannot be Go" \
-  "living-claims CI" \
-  "docs/ops/go-nogo.md" \
-  "human captain" \
-  "Never invent a Sí"
-do
-  grep -F -q -- "$anchor" "$GN" || fail "go-nogo-template.md missing: $anchor"
-done
 grep -F -q "Go/no-go" "$MODES" || fail "modes.md missing Go/no-go"
 grep -F -q "cannot be Go" "$MODES" || fail "modes.md missing cannot be Go"
 grep -F -q "living-claims CI" "$MODES" || fail "modes.md missing living-claims CI dual-plane"
@@ -1266,24 +1189,6 @@ ok "go/no-go Gate A/B trail anchors (template + modes + SKILL + QC + audit token
 # ─── Prototype → production Appendix A honesty map (v2.5.5) ────────────────
 P2P="$SKILL_DIR/references/prototype-to-production.md"
 [[ -f "$P2P" ]] || fail "missing references/prototype-to-production.md"
-for anchor in \
-  "This page is the SSOT" \
-  "generates" \
-  "audits" \
-  "out-of-scope (captain)" \
-  "Problem / scope / non-goals" \
-  "Domain invariants" \
-  "Context diagram" \
-  "Data inventory" \
-  "Threat model 1-pager" \
-  "ADRs" \
-  "Definition of Done" \
-  "Runbooks SEV" \
-  "Gate A/B signed" \
-  "Never claim we **generate**"
-do
-  grep -F -q -- "$anchor" "$P2P" || fail "prototype-to-production.md missing: $anchor"
-done
 # Honest today: do not claim generate for audit/out rows
 for row in "Data inventory | **audits**" "Threat model 1-pager | **out-of-scope (captain)**" \
   "Runbooks SEV | **out-of-scope (captain)**" "Gate A/B signed | **out-of-scope (captain)**"
@@ -1303,17 +1208,6 @@ ok "Appendix A honesty map (SSOT + pointers; generate≠audit; §14 go/no-go kep
 
 # ─── §2 Mínimo product-domain pack (v2.5.6 · modes §16) ──────────────────────
 QC="$SKILL_DIR/references/quality-checklist.md"
-for anchor in \
-  "§2 Mínimo" \
-  "JTBD" \
-  "killer assumptions" \
-  "Missing stays Missing" \
-  "alta" \
-  "baja/export"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing §2 Mínimo anchor: $anchor"
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing §2 Mínimo anchor: $anchor"
-done
 grep -F -q "§2 Mínimo" "$SKILL_FILE" || fail "SKILL.md missing §2 Mínimo"
 grep -F -q "Never invent product facts" "$SKILL_FILE" || fail "SKILL.md missing Never invent product facts"
 grep -F -q "Never invent product facts" "$MODES" || fail "modes.md missing Never invent product facts"
@@ -1324,15 +1218,6 @@ grep -F -q "## 15. Prototype → production coverage" "$MODES" || fail "modes.md
 ok "§2 Mínimo pack anchors (modes §16 + SKILL + QC; §14 go/no-go + §15 Appendix A intact)"
 
 # ─── Production-harden DoD (v2.5.8 · modes §17 · §2 / §20) ───────────────────
-for anchor in \
-  "Production-harden DoD" \
-  "production-harden" \
-  "no volver a prototipo" \
-  "no greenwash OK"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing production-harden DoD anchor: $anchor"
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing production-harden DoD anchor: $anchor"
-done
 grep -F -q "Production-harden DoD" "$SKILL_FILE" || fail "SKILL.md missing Production-harden DoD"
 grep -F -q "Intent=\`production-harden\`" "$SKILL_FILE" || fail "SKILL.md missing Intent=production-harden"
 grep -F -q "## 17. Production-harden DoD" "$MODES" || fail "modes.md missing §17 Production-harden DoD heading"
@@ -1343,15 +1228,6 @@ grep -F -q "Production-harden DoD" "$P2P" || fail "prototype-to-production.md mi
 ok "production-harden DoD anchors (modes §17 + SKILL + QC; §14/§15/§16 intact)"
 
 # ─── Sólido states/transitions (v2.5.9 · modes §18 · Pedro norte §2) ─────────
-for anchor in \
-  "Sólido states/transitions" \
-  "no flag soup" \
-  "never invent domain states" \
-  "Missing stays Missing"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing Sólido states/transitions anchor: $anchor"
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing Sólido states/transitions anchor: $anchor"
-done
 grep -F -q "Sólido states/transitions" "$SKILL_FILE" || fail "SKILL.md missing Sólido states/transitions"
 grep -F -q "Never invent domain states" "$SKILL_FILE" || fail "SKILL.md missing Never invent domain states"
 grep -F -q "## 18. Sólido states/transitions" "$MODES" || fail "modes.md missing §18 Sólido states/transitions heading"
@@ -1362,15 +1238,6 @@ grep -F -q "## 17. Production-harden DoD" "$MODES" || fail "modes.md must keep �
 ok "Sólido states/transitions anchors (modes §18 + SKILL + QC; §14/§15/§16/§17 intact)"
 
 # ─── Cold-agent readable (v2.5.10 · modes §19) ───────────────────────────────
-for anchor in \
-  "Cold-agent readable" \
-  "as we discussed" \
-  "invent product intent" \
-  "Missing stays Missing"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing Cold-agent readable anchor: $anchor"
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing Cold-agent readable anchor: $anchor"
-done
 grep -F -q "Cold-agent readable" "$SKILL_FILE" || fail "SKILL.md missing Cold-agent readable"
 grep -F -q "Never invent product intent" "$SKILL_FILE" || fail "SKILL.md missing Never invent product intent"
 grep -F -q "## 19. Cold-agent readable" "$MODES" || fail "modes.md missing §19 Cold-agent readable heading"
@@ -1385,25 +1252,6 @@ grep -F -q "Cold-agent readable" "$SKILL_DIR/references/implementation-bridge.md
 ok "Cold-agent readable anchors (modes §19 + SKILL + QC + templates; §14–§18 intact)"
 
 # ─── Plans layout (v2.5.11 · modes §20) ──────────────────────────────────────
-for anchor in \
-  "Plans layout" \
-  "docs/plans/<github-login>" \
-  "_archive" \
-  "gh api user -q .login" \
-  "archive-on-finish" \
-  "never invent"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing Plans layout anchor: $anchor"
-done
-for anchor in \
-  "Plans layout" \
-  "docs/plans/<github-login>" \
-  "_archive" \
-  "archive-on-finish" \
-  "never invent"
-do
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing Plans layout anchor: $anchor"
-done
 grep -F -q "Plans layout" "$SKILL_FILE" || fail "SKILL.md missing Plans layout"
 grep -F -q "docs/plans/<github-login>" "$SKILL_FILE" || fail "SKILL.md missing docs/plans/<github-login>"
 grep -F -q "_archive" "$SKILL_FILE" || fail "SKILL.md missing _archive"
@@ -1432,23 +1280,6 @@ echo "$DESC_START" | grep -q "^v${VER} —" || fail "SKILL.md description must s
 ok "Plans layout anchors (modes §20 + SKILL + QC + templates; §14–§19 intact)"
 
 # ─── Provenance grouping (v2.5.12 · modes §6.11) ─────────────────────────────
-for anchor in \
-  "--group-by provenance" \
-  "bot/agent" \
-  "never invent owner" \
-  "propose-owner-or-archive" \
-  "Provenance grouping"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing Provenance grouping anchor: $anchor"
-done
-for anchor in \
-  "Provenance grouping" \
-  "--group-by provenance" \
-  "bot/agent" \
-  "never invent"
-do
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing Provenance grouping anchor: $anchor"
-done
 grep -F -q "Provenance grouping" "$SKILL_FILE" || fail "SKILL.md missing Provenance grouping"
 grep -F -q -- "--group-by provenance" "$SKILL_FILE" || fail "SKILL.md missing --group-by provenance"
 grep -F -q "## 6.11 Provenance grouping" "$MODES" || fail "modes.md missing §6.11 Provenance grouping heading"
@@ -1459,16 +1290,6 @@ echo "$DESC_START" | grep -q "^v${VER} —" || fail "SKILL.md description must s
 ok "Provenance grouping anchors (modes §6.11 + SKILL + QC + CLI; §6.8 and §14–§20 intact)"
 
 # ─── Vibe-proof-auditor bridge (v2.5.15 · modes §21) ─────────────────────────
-for anchor in \
-  "Vibe-proof-auditor bridge" \
-  "vibe-proof HITL propose" \
-  "strong living architecture" \
-  "no executable contract" \
-  "no silent auto-run"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing Vibe-proof-auditor bridge anchor: $anchor"
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing Vibe-proof-auditor bridge anchor: $anchor"
-done
 grep -F -q "Vibe-proof-auditor bridge" "$SKILL_FILE" || fail "SKILL.md missing Vibe-proof-auditor bridge"
 grep -F -q "vibe-proof HITL" "$SKILL_FILE" || fail "SKILL.md missing vibe-proof HITL"
 grep -F -q "## 21. Vibe-proof-auditor bridge" "$MODES" || fail "modes.md missing §21 Vibe-proof-auditor bridge heading"
@@ -1481,16 +1302,6 @@ echo "$DESC_START" | grep -q "^v${VER} —" || fail "SKILL.md description must s
 ok "Vibe-proof-auditor bridge anchors (modes §21 + SKILL + QC + reference; §9 and §14–§20 intact)"
 
 # ─── Pstack plan bridge (v2.5.19 · modes §22) ────────────────────────────────
-for anchor in \
-  "Pstack plan bridge" \
-  "pstack HITL propose" \
-  "subtract-before-add" \
-  "skip:absent" \
-  "no silent auto-run"
-do
-  grep -F -q -- "$anchor" "$MODES" || fail "modes.md missing Pstack plan bridge anchor: $anchor"
-  grep -F -q -- "$anchor" "$QC" || fail "quality-checklist missing Pstack plan bridge anchor: $anchor"
-done
 grep -F -q "Pstack plan bridge" "$SKILL_FILE" || fail "SKILL.md missing Pstack plan bridge"
 grep -F -q "pstack HITL" "$SKILL_FILE" || fail "SKILL.md missing pstack HITL"
 grep -F -q "## 22. Pstack plan bridge" "$MODES" || fail "modes.md missing §22 Pstack plan bridge heading"

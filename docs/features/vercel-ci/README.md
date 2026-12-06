@@ -1,7 +1,7 @@
 # Feature: Vercel CI surface for docs-audit
 
 > Hub: [AGENTS.md](../../../AGENTS.md)  
-> Plan: [docs/plans/pedroknigge/vercel-ci/PLAN.md](../../plans/pedroknigge/vercel-ci/PLAN.md)
+> Plan: [docs/plans/pedroknigge/vercel-ci/PLAN.md](../../plans/pedroknigge/_archive/vercel-ci/PLAN.md)
 
 **Status:** Shipped  
 **Slug:** `vercel-ci`  
@@ -18,9 +18,9 @@ A repo with no GitHub Actions workflows can still fail a preview deployment on a
 
 | Topic | Authority | Role |
 |-------|-----------|------|
-| Gate process | `scripts/audit-claims.sh` | Real, unchanged, air-gapped |
+| Gate process | `skills/documentation-manager/scripts/audit-claims.sh` | Real, unchanged, air-gapped |
 | Actions example | `.github/workflows/docs-audit.yml` | Real, unchanged |
-| Surface reader | `scripts/ci-surface.sh` | Real (`detect`, `read`, `recipe`) |
+| Surface reader | `skills/documentation-manager/scripts/ci-surface.sh` | Real (`detect`, `read`, `recipe`) |
 | Captain recipe | [vercel-ci.md](../../../skills/documentation-manager/references/vercel-ci.md) | Opt-in `buildCommand` |
 | Procedure | [modes.md §13](../../../skills/documentation-manager/references/modes.md#13-living-claims--ci-structural-audit-v25) | Wiring |
 

@@ -55,4 +55,4 @@ GitLab, Bitbucket, and GitHub Enterprise Server are out of scope. Living-claims 
 ## Related
 
 - Procedure: [living-claims.md](living-claims.md) · [modes.md §13](modes.md#13-living-claims--ci-structural-audit-v25)
-- Plan: [docs/plans/pedroknigge/vercel-ci/PLAN.md](../../../docs/plans/pedroknigge/vercel-ci/PLAN.md)
+- Plan: [docs/plans/pedroknigge/vercel-ci/PLAN.md](../../../docs/plans/pedroknigge/_archive/vercel-ci/PLAN.md)

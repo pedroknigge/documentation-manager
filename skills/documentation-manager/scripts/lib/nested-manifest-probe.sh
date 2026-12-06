@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # nested-manifest-probe.sh — bounded depth-2 manifest discovery (Approach A, #56)
 # Sourced by detect-stack.sh and detect-packages.sh. Not installed to consumers alone.
 # Sets: NESTED_PROBE_PATHS[] (relative dirs, sorted) when probe runs.

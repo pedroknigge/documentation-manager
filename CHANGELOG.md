@@ -6,6 +6,18 @@ Format: keep entries scannable. Versions follow semver for the skill package (`S
 
 ## [Unreleased]
 
+## [2.6.1] — 2026-12-06
+
+### Changed (truth gate + one contract manifest)
+
+- **Self-audit is now real:** `docs/audit/claims-matrix.md` (critical install/version/CI claims) runs in `docs-audit.yml` and locally in `validate-skill.sh`. The job no longer skips on this repo.
+- **Three deterministic checks** run before the behavioral suite: relative links (`check-doc-links.sh`), fragment anchors (`check-doc-anchors.py`), and canonical version sync (SKILL/README/AGENTS/CHANGELOG; no competing current-version headers).
+- **One prose contract:** `scripts/contract.tsv` (the package prose tokens) + `scripts/check-contract.sh`. The per-feature grep loops were removed from `validate-skill.sh` (−58% lines) and `test-skill-hardening.sh` (−13%) with assertion parity checked against the old loops.
+- **Installer:** one clone for all destinations (was one per home), `trap` cleanup, staging + atomic swap, `DOCUMENTATION_MANAGER_REF` tag pin. `install-smoke.sh` asserts zero leaked clones and a surviving install after a failed clone.
+- **Docs truth:** 10 broken links repaired after the v2.6 script move; shipped plans archived; roadmap release table removed (CHANGELOG is the history); stale version headers and the “npx wipes scripts” contradiction removed; README −35%.
+- **ShellCheck:** 1 error + 10 warnings fixed (dead `case` branch, unused vars, non-literal grep, temp cleanup); ShellCheck runs in `release-gate`.
+- **CI:** `actions/checkout` pinned to v7.0.1 by SHA.
+
 ## [2.6.0] — 2026-11-28
 
 ### Changed (context + verification, one restructure)

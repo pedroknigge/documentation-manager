@@ -1,10 +1,10 @@
-# Adoption matrix — documentation-manager v2.5
+# Adoption matrix — documentation-manager
 
 > Hub: [AGENTS.md](../AGENTS.md) · [Roadmap](./roadmap.md) · Companion: [ArkGate](https://github.com/pedroknigge/arkgate)  
 > **Purpose:** Track where this skill is (or should be) installed, and the ArkGate pairing path.  
 > **Honesty rule:** only mark **Verified** when someone ran install/validate against that target. Hypotheses stay **Candidate**.
 
-**Last updated:** 2026-11-10 · Skill version **2.5.24**
+**Last updated:** 2026-12-06
 
 ## How to use
 
@@ -30,7 +30,7 @@
 | Feature autopilot + plans | 1.3 | modes §3 |
 | Feature autopilot v2 + Implementation bridge | 1.5 | [implementation-bridge.md](../skills/documentation-manager/references/implementation-bridge.md) |
 | ArkGate bridge (post-gate sync/audit) | 1.4 | [arkgate-bridge.md](../skills/documentation-manager/references/arkgate-bridge.md) |
-| Knowledge dashboard (HTML view) | 1.6 | `scripts/generate-docs-dashboard.sh` |
+| Knowledge dashboard (HTML view) | 1.6 | `skills/documentation-manager/scripts/generate-docs-dashboard.sh` |
 | Hardening suite + discovery | 1.7 | `scripts/test-skill-hardening.sh` · [skill-discovery.md](../skills/documentation-manager/references/skill-discovery.md) |
 | Adoption matrix (this file) | **2.0** | packaging + tracking |
 | Polyglot stack detection (Python/Go/Node-TS) | **2.1** | [polyglot-mvp](./features/polyglot-mvp/README.md) · `detect-stack.sh` |
@@ -75,7 +75,7 @@ Update the public table above only when install is intentional and recorded.
 - [ ] Confirm version ≥ **2.0.0** in installed `SKILL.md`  
 - [ ] Hub + docs layout exists or created via integrate/from-zero  
 - [ ] If ArkGate present: run gate once → Documentation Manager bridge offer  
-- [ ] Optional: `./scripts/generate-docs-dashboard.sh`  
+- [ ] Optional: `skills/documentation-manager/scripts/generate-docs-dashboard.sh` (or the installed skill copy)  
 - [ ] Row status → **Verified**
 
 ## Metrics (honest)

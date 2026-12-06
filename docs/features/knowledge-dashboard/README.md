@@ -16,7 +16,7 @@ Give humans a fast offline HTML view of features, plans, and optional claims mat
 
 | Topic | Authority | This pack's role |
 |-------|-----------|------------------|
-| Generator | [scripts/generate-docs-dashboard.sh](../../../scripts/generate-docs-dashboard.sh) | Entry |
+| Generator | [scripts/generate-docs-dashboard.sh](../../../skills/documentation-manager/scripts/generate-docs-dashboard.sh) | Entry |
 | Procedure | [knowledge-dashboard.md](../../../skills/documentation-manager/references/knowledge-dashboard.md) | Entry |
 | Modes | [modes.md §10](../../../skills/documentation-manager/references/modes.md#10-knowledge-dashboard-v16) | Index |
 | SKILL | rule 18 / v1.6.0 | Index |
@@ -40,7 +40,7 @@ Give humans a fast offline HTML view of features, plans, and optional claims mat
 
 | Kind | Surface | Notes |
 |------|---------|-------|
-| CLI | `scripts/generate-docs-dashboard.sh` | Real |
+| CLI | `skills/documentation-manager/scripts/generate-docs-dashboard.sh` | Real |
 | UI | `docs/audit/generated/dashboard.html` | Generated view |
 | Skill | modes §10 + knowledge-dashboard.md | Real |
 

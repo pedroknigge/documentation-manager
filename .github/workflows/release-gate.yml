@@ -21,7 +21,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: ShellCheck
+        run: shellcheck -S warning install.sh scripts/*.sh skills/documentation-manager/scripts/*.sh skills/documentation-manager/scripts/lib/*.sh
 
       - name: Validate skill (chains test-skill-hardening.sh)
         run: bash scripts/validate-skill.sh
