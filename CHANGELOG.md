@@ -6,6 +6,15 @@ Format: keep entries scannable. Versions follow semver for the skill package (`S
 
 ## [Unreleased]
 
+## [2.6.3] — 2026-12-27
+
+### Changed (audit fixes + gate performance)
+
+- **Audit fixes:** `ci-surface.sh --live` now cleans its temp tree on failure (trap `EXIT`; an explicit `exit` inside the function skipped the `RETURN` trap); `install.sh` `strip_block` keeps leading lines/blanks and fixes the `AGENTS.md` block in one pass; the dashboard skips archived plans at any `_archive/` depth.
+- **Faster gate:** the validation suite and runtime CLI avoid fork storms — contract and relative-link checks are single-pass awk/bash (no grep per row/link), `audit-claims.sh` reads the claims matrix once and batches change-set hits, `detect-packages.sh` drops its Node startup, dashboard/meta parsing is pure bash. `validate-skill.sh` runs independent checks in parallel; test harnesses run as stdlib Python behind the same bash entry points.
+- **Dependencies:** GitHub Actions pins updated to latest releases — `actions/configure-pages` v6.0.0, `actions/upload-pages-artifact` v5.0.1, `actions/deploy-pages` v5.0.1 (`actions/checkout` was already v7.0.1).
+- **Measured evidence:** `scripts/bench-gate.py`; before/after numbers live in [docs/audit/perf-report.md](docs/audit/perf-report.md).
+
 ## [2.6.2] — 2026-12-27
 
 ### Fixed (read-only malformed @claim reporting)

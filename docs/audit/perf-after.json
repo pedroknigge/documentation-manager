@@ -1,0 +1,124 @@
+{
+  "label": "after",
+  "generated_at": "2026-12-27T14:30:21Z",
+  "platform": "darwin",
+  "stages": [
+    {
+      "exit": 0,
+      "wall_s": 0.064,
+      "cpu_s": 0.0597,
+      "max_rss_mib": 6.98,
+      "runs": 2,
+      "name": "check-contract"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.1299,
+      "cpu_s": 0.1148,
+      "max_rss_mib": 7.56,
+      "runs": 2,
+      "name": "check-doc-links"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.1436,
+      "cpu_s": 0.084,
+      "max_rss_mib": 18.61,
+      "runs": 2,
+      "name": "check-doc-anchors"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.0441,
+      "cpu_s": 0.0333,
+      "max_rss_mib": 7.48,
+      "runs": 2,
+      "name": "claims-gate"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.26,
+      "cpu_s": 0.1053,
+      "max_rss_mib": 21.98,
+      "runs": 2,
+      "name": "site-tests"
+    },
+    {
+      "exit": 0,
+      "wall_s": 6.411,
+      "cpu_s": 2.3923,
+      "max_rss_mib": 184.36,
+      "runs": 2,
+      "name": "shellcheck"
+    },
+    {
+      "exit": 0,
+      "wall_s": 17.6462,
+      "cpu_s": 9.0599,
+      "max_rss_mib": 26.86,
+      "runs": 2,
+      "name": "test-skill-hardening"
+    },
+    {
+      "exit": 0,
+      "wall_s": 5.5378,
+      "cpu_s": 2.9259,
+      "max_rss_mib": 10.05,
+      "runs": 2,
+      "name": "install-smoke"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.0487,
+      "cpu_s": 0.0282,
+      "max_rss_mib": 7.22,
+      "runs": 2,
+      "name": "runtime:detect-stack"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.0422,
+      "cpu_s": 0.0288,
+      "max_rss_mib": 7.42,
+      "runs": 2,
+      "name": "runtime:detect-packages"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.0974,
+      "cpu_s": 0.0915,
+      "max_rss_mib": 7.36,
+      "runs": 2,
+      "name": "runtime:survey-docs"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.1768,
+      "cpu_s": 0.1282,
+      "max_rss_mib": 7.19,
+      "runs": 2,
+      "name": "runtime:dashboard"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.0249,
+      "cpu_s": 0.0206,
+      "max_rss_mib": 7.06,
+      "runs": 2,
+      "name": "runtime:ci-surface"
+    },
+    {
+      "exit": 0,
+      "wall_s": 0.0362,
+      "cpu_s": 0.0258,
+      "max_rss_mib": 7.41,
+      "runs": 2,
+      "name": "runtime:claims-pass"
+    }
+  ],
+  "total": {
+    "wall_s": 30.6628,
+    "cpu_s": 15.0983,
+    "max_rss_mib": 184.36
+  }
+}

@@ -1,0 +1,14 @@
+of loop verification — documentation-manager v2.6.3
+
+Pass 1: 8 reviewer cases, 3 defects (0 invalid cases)
+  c1  L1.1 — dashboard count_verdict counted Summary table rows; expected 1 OK / 0 Contradicted / score 100.
+  c2  L1.1 — --list-claims mangled a spaced path ("src/my file.ts"); parse_claim_lines split on whitespace.
+  c7  L1.5 — empty id= duplicate accepted; upsert on header-only matrix dropped row; workspaces object with nohoist before packages missed; Maven inline modules missed only first; yarn/package-lock/app/src/app/poetry/tsconfig stack signals missing; dashboard counted Summary; dashboard skipped active plan under _archive parent path.
+Fixes: dashboard verdict parser reads Verdict tables only and archive skip is relative to docs; parse_claim_lines uses tab FS + rejects empty/duplicate id=; apply_ops appends a canonical header for header-only matrices; detect-packages parses workspaces packages array without Node and extracts all Maven modules per line; detect-stack and nested probe accept yarn.lock, package-lock.json, app/page.tsx, src/app/page.tsx, poetry.lock, tsconfig.json; regression tests added to scripts/test-skill-hardening.py.
+
+Pass 2: LOOP CLEAN (no defects, no new cases).
+
+Follow-ups proposed (not implemented; measured):
+  1. shellcheck stage 6.41s wall / 2.39s CPU (audit-claims.sh is one 184 MiB peak process): run per-file shellcheck workers in parallel — upper bound is the slowest single file (~0.9s CPU / 25 MiB floor), ~4x wall potential on multi-core CI.
+  2. test-skill-hardening ci-surface section 2.22s CPU (mostly ~30 bash+python3 startups): a batch fixture-read entry would cut ~1.5s CPU.
+  3. install-smoke unchanged (2.73s -> 2.93s CPU): stage one skill copy and reuse it across homes or use cp -R instead of rsync — saves the measured ~2.7s CPU stage.

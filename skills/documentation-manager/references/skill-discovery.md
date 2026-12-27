@@ -191,7 +191,7 @@ Optional helper (installed skill `scripts/` first — [Skill-runtime scripts](#s
 | Source | Resolved |
 |--------|----------|
 | `pnpm-workspace.yaml` globs / concrete dirs | Yes |
-| `package.json` `workspaces` (via `node` JSON parse) | Yes |
+| `package.json` `workspaces` (array or `{ "packages": [...] }`; pure bash, no Node runtime) | Yes |
 | `go.work` `use ./path` (incl. multi-line `use (` blocks) | Yes |
 | `Cargo.toml` `[workspace]` `members` (globs / concrete dirs with `Cargo.toml`) | Yes |
 | Gradle `include` in `settings.gradle` / `settings.gradle.kts` | Yes — `include 'a', ':b:c'` and `include("a")`, including a multi-line `include(`; `:b:c` → `b/c`; directory must exist; `includeBuild` ignored |

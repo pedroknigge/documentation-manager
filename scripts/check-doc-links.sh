@@ -13,35 +13,61 @@ FILES=0
 LINKS=0
 BROKEN=0
 
-fail() {
-  if [[ "$BROKEN" -eq 0 ]]; then
-    echo "FAIL: broken relative links:" >&2
-  fi
-  echo "  - $*" >&2
-  BROKEN=$((BROKEN + 1))
-}
-
-while IFS= read -r file; do
-  [[ -n "$file" ]] || continue
-  case "$file" in
-    docs/*.md|skills/documentation-manager/SKILL.md) ;;
-    */*) continue ;;
-    *.md) ;;
-    *) continue ;;
+# One awk process extracts all link events; bash builtins test each target
+# relative to the linking file, avoiding grep/sed and per-link subshells.
+while IFS=$'\t' read -r kind file path target; do
+  case "$kind" in
+    F)
+      FILES=$((FILES + 1))
+      ;;
+    L)
+      LINKS=$((LINKS + 1))
+      if [[ "$path" == /* ]]; then
+        check="$path"
+      elif [[ "$file" == */* ]]; then
+        check="${file%/*}/$path"
+      else
+        check="$path"
+      fi
+      if [[ ! -e "$check" ]]; then
+        if [[ "$BROKEN" -eq 0 ]]; then
+          echo "FAIL: broken relative links:" >&2
+        fi
+        echo "  - $file → $target" >&2
+        BROKEN=$((BROKEN + 1))
+      fi
+      ;;
   esac
-  FILES=$((FILES + 1))
-  dir="$(dirname "$file")"
-  while IFS= read -r target; do
-    [[ -n "$target" ]] || continue
-    case "$target" in
-      http://*|https://*|mailto:*|\#*) continue ;;
-    esac
-    path="${target%%#*}"
-    [[ -n "$path" ]] || continue
-    LINKS=$((LINKS + 1))
-    ( cd "$dir" && [[ -e "$path" ]] ) || fail "$file → $target"
-  done < <(grep -oE '\]\([^)]+\)' "$file" 2>/dev/null | sed 's/^](//; s/)$//' || true)
-done < <(git ls-files --cached --others --exclude-standard '*.md')
+done < <(git ls-files --cached --others --exclude-standard '*.md' | awk '
+{
+  file = $0
+  if (file == "") next
+  if ((index(file, "docs/") == 1 && file ~ /\.md$/) || file == "skills/documentation-manager/SKILL.md") {
+    # in scope
+  } else if (index(file, "/") > 0) {
+    next
+  } else if (file !~ /\.md$/) {
+    next
+  }
+  printf "F\t%s\n", file
+  while ((getline line < file) > 0) {
+    s = line
+    while (match(s, /][(][^)]+[)]/)) {
+      target = substr(s, RSTART + 2, RLENGTH - 3)
+      s = substr(s, RSTART + RLENGTH)
+      if (target == "") continue
+      if (substr(target, 1, 7) == "http://" ||
+          substr(target, 1, 8) == "https://" ||
+          substr(target, 1, 7) == "mailto:" ||
+          substr(target, 1, 1) == "#") continue
+      p = index(target, "#")
+      path = p ? substr(target, 1, p - 1) : target
+      if (path == "") continue
+      printf "L\t%s\t%s\t%s\n", file, path, target
+    }
+  }
+  close(file)
+}')
 
 if [[ "$BROKEN" -gt 0 ]]; then
   echo "FAIL: $BROKEN broken link(s) across $FILES file(s)" >&2

@@ -78,11 +78,13 @@ add_convention_globs() {
 }
 
 # Quoted strings from a Cargo.toml [workspace] members = [ ... ] block.
+# Pure bash string extraction: no grep/echo fork per line.
 extract_cargo_members() {
   local toml="$1"
   local in_ws=0 in_mem=0
-  local line
+  local line rest
   while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
     if [[ "$line" =~ ^\[workspace\] ]]; then
       in_ws=1
       in_mem=0
@@ -98,11 +100,17 @@ extract_cargo_members() {
       in_mem=1
     fi
     [[ "$in_mem" -eq 1 ]] || continue
-    # TOML strings in the members array (skip unquoted keys).
-    if echo "$line" | grep -q '"'; then
-      echo "$line" | grep -oE '"[^"]+"' | tr -d '"'
-    elif echo "$line" | grep -q "'"; then
-      echo "$line" | grep -oE "'[^']+'" | tr -d "'"
+    rest="$line"
+    if [[ "$line" == *'"'* ]]; then
+      while [[ "$rest" =~ \"([^\"]+)\" ]]; do
+        printf '%s\n' "${BASH_REMATCH[1]}"
+        rest="${rest#*\"${BASH_REMATCH[1]}\"}"
+      done
+    elif [[ "$line" == *"'"* ]]; then
+      while [[ "$rest" =~ \'([^\']+)\' ]]; do
+        printf '%s\n' "${BASH_REMATCH[1]}"
+        rest="${rest#*\'${BASH_REMATCH[1]}\'}"
+      done
     fi
     if [[ "$line" == *"]"* ]]; then
       in_mem=0
@@ -192,9 +200,10 @@ gradle_include_to_rel() {
 }
 
 # <module> text inside a <modules> element. One path per line.
+# Handles multiple <module> elements on one line (inline POMs).
 extract_maven_modules() {
   local pom="$1"
-  local line prev in_mods=0
+  local line prev rest in_mods=0
   while IFS= read -r line || [[ -n "$line" ]]; do
     line="${line%$'\r'}"
     prev=""
@@ -205,8 +214,12 @@ extract_maven_modules() {
     if [[ "$line" == *"<modules>"* || "$line" == *"<modules "* ]]; then
       in_mods=1
     fi
-    if [[ "$in_mods" -eq 1 && "$line" =~ "<module>"([^<]+)"</module>" ]]; then
-      printf '%s\n' "${BASH_REMATCH[1]}"
+    if [[ "$in_mods" -eq 1 ]] && [[ "$line" == *"<module>"* ]]; then
+      rest="$line"
+      while [[ "$rest" =~ "<module>"([^<]+)"</module>" ]]; do
+        printf '%s\n' "${BASH_REMATCH[1]}"
+        rest="${rest#*"${BASH_REMATCH[0]}"}"
+      done
     fi
     if [[ "$line" == *"</modules>"* ]]; then
       in_mods=0
@@ -228,24 +241,37 @@ if [[ -f "$ROOT/pnpm-workspace.yaml" ]]; then
   done < "$ROOT/pnpm-workspace.yaml"
 fi
 
-# --- package.json workspaces ---
+# --- package.json workspaces (pure bash slice: no node, no 39 MiB runtime) ---
 if [[ -f "$ROOT/package.json" ]]; then
-  # Prefer node if available for correct JSON; fallback: grep-ish for packages/*
-  if command -v node >/dev/null 2>&1; then
-    while IFS= read -r p; do
-      [[ -n "$p" ]] || continue
-      add_from_glob "$p"
-    done < <(node -e '
-const fs=require("fs");
-const j=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));
-let w=j.workspaces;
-if(!w) process.exit(0);
-const list=Array.isArray(w)?w:(w.packages||[]);
-for (const x of list) console.log(String(x));
-' "$ROOT/package.json" 2>/dev/null || true)
-  else
-    # Fallback: common packages/* apps/* libs/*
-    add_convention_globs
+  pkg_json=$(<"$ROOT/package.json")
+  if [[ "$pkg_json" == *'"workspaces"'* ]]; then
+    ws_rest="${pkg_json#*\"workspaces\"}"
+    # Skip whitespace and the colon after the key.
+    while [[ "$ws_rest" == [[:space:]]* ]]; do ws_rest="${ws_rest#?}"; done
+    if [[ "$ws_rest" == :* ]]; then
+      ws_rest="${ws_rest#:}"
+      while [[ "$ws_rest" == [[:space:]]* ]]; do ws_rest="${ws_rest#?}"; done
+    fi
+    # Object form { "packages": [ ... ] } may list nohoist/other arrays first;
+    # select the packages key explicitly. Array form starts with [.
+    if [[ "$ws_rest" == "{"* ]]; then
+      if [[ "$ws_rest" == *'"packages"'* ]]; then
+        ws_rest="${ws_rest#*\"packages\"}"
+      else
+        ws_rest=""
+      fi
+    fi
+    if [[ "$ws_rest" == *"["* ]]; then
+      ws_body="${ws_rest#*\[}"
+      ws_body="${ws_body%%\]*}"
+      while [[ "$ws_body" == *'"'* ]]; do
+        ws_body="${ws_body#*\"}"
+        [[ "$ws_body" == *'"'* ]] || break
+        ws_glob="${ws_body%%\"*}"
+        ws_body="${ws_body#*\"}"
+        [[ -n "$ws_glob" ]] && add_from_glob "$ws_glob"
+      done
+    fi
   fi
 fi
 

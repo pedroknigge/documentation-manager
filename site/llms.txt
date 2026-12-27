@@ -2,7 +2,7 @@
 
 > Documentation Manager is an Agent Skill that builds and keeps a living knowledge base next to your code. One hub (`AGENTS.md`), code-anchored living claims and a local CI gate. Code is the source of truth for how and for whether a claim is true; docs capture what, why, decisions and plans, and never override code.
 
-Version: 2.6.2. License: MIT. Runtime: Agent Skill (`SKILL.md`) plus air-gapped bash scripts. Works with Claude Code, Grok Build, Codex, Cursor and any host that loads SKILL.md skills. On demand — not an always-on daemon.
+Version: 2.6.3. License: MIT. Runtime: Agent Skill (`SKILL.md`) plus air-gapped bash scripts. Works with Claude Code, Grok Build, Codex, Cursor and any host that loads SKILL.md skills. On demand — not an always-on daemon.
 
 ## When to use it
 

@@ -33,7 +33,15 @@
 
 set -euo pipefail
 
-SCRIPT_NAME="$(basename "$0")"
+SCRIPT_NAME="${0##*/}"
+WORK_DIR=""
+cleanup_work() {
+  if [[ -n "${WORK_DIR:-}" && -d "${WORK_DIR:-}" ]]; then
+    rm -rf "$WORK_DIR"
+  fi
+  WORK_DIR=""
+}
+trap cleanup_work EXIT
 
 usage() {
   cat <<EOF
@@ -197,8 +205,7 @@ cmd_read() {
       exit 2
     fi
     work="$(mktemp -d)"
-    # shellcheck disable=SC2064
-    trap 'rm -rf "$work"' RETURN
+    WORK_DIR="$work"
     if ! gh api "repos/${slug}/commits/${sha}/status" >"$work/status.json"; then
       echo "$SCRIPT_NAME: gh status read failed" >&2
       exit 2

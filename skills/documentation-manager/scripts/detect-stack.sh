@@ -38,7 +38,11 @@ has_maven=0
 
 if [[ -f "$ROOT/package.json" ]] \
   || [[ -f "$ROOT/tsconfig.json" ]] \
-  || [[ -f "$ROOT/pnpm-workspace.yaml" ]]; then
+  || [[ -f "$ROOT/pnpm-workspace.yaml" ]] \
+  || [[ -f "$ROOT/yarn.lock" ]] \
+  || [[ -f "$ROOT/package-lock.json" ]] \
+  || [[ -f "$ROOT/app/page.tsx" ]] \
+  || [[ -f "$ROOT/src/app/page.tsx" ]]; then
   has_node=1
 fi
 
@@ -97,9 +101,11 @@ if ! nested_probe_root_has_manifest "$ROOT"; then
   local_rel=""
   for local_rel in "${NESTED_PROBE_PATHS[@]}"; do
     nd="$ROOT/$local_rel"
-    [[ -f "$nd/package.json" ]] && has_node=1
+    [[ -f "$nd/package.json" || -f "$nd/tsconfig.json" || -f "$nd/yarn.lock" \
+      || -f "$nd/package-lock.json" ]] && has_node=1
     [[ -f "$nd/pyproject.toml" || -f "$nd/setup.py" || -f "$nd/setup.cfg" \
-      || -f "$nd/requirements.txt" || -f "$nd/Pipfile" ]] && has_python=1
+      || -f "$nd/requirements.txt" || -f "$nd/Pipfile" \
+      || -f "$nd/poetry.lock" ]] && has_python=1
     [[ -f "$nd/go.mod" ]] && has_go=1
   done
 fi

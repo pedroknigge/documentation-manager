@@ -10,6 +10,9 @@
 #
 # Zero runtime dependencies (bash + standard Unix tools). Offline; no CDN.
 set -euo pipefail
+# bash 5.2+ patsub_replacement turns & in ${var//pat/rep} into the match;
+# keep & literal so html_escape produces &amp; (same as pre-5.2 bash).
+shopt -u patsub_replacement 2>/dev/null || true
 
 ROOT="$(cd -P "${1:-.}" && pwd)"
 OUT_REL="${2:-docs/audit/generated/dashboard.html}"
@@ -21,31 +24,44 @@ fi
 OUT_DIR="$(dirname "$OUT")"
 
 html_escape() {
-  printf '%s' "$1" | sed \
-    -e 's/&/\&amp;/g' \
-    -e 's/</\&lt;/g' \
-    -e 's/>/\&gt;/g' \
-    -e 's/"/\&quot;/g' \
-    -e "s/'/\&#39;/g"
+  local s="${1-}" q="'"
+  s="${s//&/&amp;}"
+  s="${s//</&lt;}"
+  s="${s//>/&gt;}"
+  s="${s//\"/&quot;}"
+  s="${s//$q/&#39;}"
+  printf '%s' "$s"
 }
 
 meta_field() {
   local f="$1" key="$2" line
-  line=$(grep -E "^\*\*${key}:\*\*" "$f" 2>/dev/null | head -1 || true)
-  if [[ -z "$line" ]]; then
-    printf ''
-    return
-  fi
-  printf '%s' "$line" \
-    | sed -E "s/^\*\*${key}:\*\*[[:space:]]*//" \
-    | sed -E 's/[[:space:]]+$//' \
-    | sed -E "s/^\`//" | sed -E "s/\`$//" | tr -d '`'
+  local prefix="**${key}:**"
+  [[ -f "$f" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    if [[ "$line" == "$prefix"* ]]; then
+      line="${line#"$prefix"}"
+      line="${line#"${line%%[![:space:]]*}"}"
+      line="${line%"${line##*[![:space:]]}"}"
+      line="${line//\`/}"
+      printf '%s' "$line"
+      return 0
+    fi
+  done < "$f"
+  return 0
 }
 
 first_heading() {
-  local f="$1" h
-  h=$(grep -E '^# ' "$f" 2>/dev/null | head -1 | sed 's/^# //' || true)
-  printf '%s' "$h"
+  local f="$1" line
+  [[ -f "$f" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    if [[ "$line" == "# "* ]]; then
+      printf '%s' "${line#"# "}"
+      return 0
+    fi
+  done < "$f"
+  return 0
 }
 
 # Relative path from OUT_DIR to an absolute target under ROOT (pure bash).
@@ -95,9 +111,17 @@ collect_packs() {
   [[ "$kind" == "plans" ]] && maxdepth=4
   # Portable find (no -print0 required for shallow tree)
   find "$dir" -mindepth 2 -maxdepth "$maxdepth" -type f -name 'README.md' 2>/dev/null | sort | while read -r readme; do
-    [[ "$(basename "$(dirname "$readme")")" == "_archive" ]] && continue
+    # Skip archived plans at any depth, relative to the docs tree (the project
+    # root itself may live under a parent directory named _archive/).
+    rel_in_docs="${readme#"$dir"/}"
+    case "$rel_in_docs" in
+      */_archive/*) continue ;;
+    esac
     slug=$(meta_field "$readme" "Slug")
-    [[ -z "$slug" ]] && slug=$(basename "$(dirname "$readme")")
+    if [[ -z "$slug" ]]; then
+      slug="${readme%/*}"
+      slug="${slug##*/}"
+    fi
     status=$(meta_field "$readme" "Status")
     [[ -z "$status" ]] && status="Unknown"
     title=$(first_heading "$readme")
@@ -111,15 +135,52 @@ collect_packs() {
   done
 }
 
-count_verdict() {
-  local matrix="$1" token="$2"
-  if [[ ! -f "$matrix" ]]; then
-    printf '0'
-    return
-  fi
-  local n
-  n=$(grep -cE "\\|\\s*\\*\\*${token}\\*\\*|\\|\\s*${token}\\s*\\|" "$matrix" 2>/dev/null || true)
-  printf '%s' "${n:-0}"
+# Count Verdict cells from claims tables only (header must have a Verdict
+# column). Summary tables such as `| Result | Count |` are ignored.
+# Prints: OK Partial Missing Contradicted Unverifiable (space-separated).
+matrix_verdict_counts() {
+  local matrix="$1"
+  awk '
+  function trim(s) {
+    gsub(/^[[:space:]]+|[[:space:]]+$/, "", s)
+    return s
+  }
+  BEGIN { in_table = 0; verdict_col = 0 }
+  /^[[:space:]]*\|/ {
+    line = $0
+    sub(/^\|/, "", line)
+    sub(/\|$/, "", line)
+    if (line ~ /^[-:|[:space:]]+$/) next
+    n = split(line, cells, "|")
+    if (!in_table) {
+      verdict_col = 0
+      for (i = 1; i <= n; i++) {
+        low = tolower(trim(cells[i]))
+        gsub(/\*\*/, "", low)
+        gsub(/`/, "", low)
+        if (low == "verdict") verdict_col = i
+      }
+      if (verdict_col > 0) { in_table = 1; next }
+      next
+    }
+    if (verdict_col > 0 && verdict_col <= n) {
+      v = trim(cells[verdict_col])
+      gsub(/\*\*/, "", v)
+      gsub(/`/, "", v)
+      if (match(v, /(OK|Partial|Missing|Contradicted|Unverifiable)/)) {
+        tok = substr(v, RSTART, RLENGTH)
+        if (tok == "OK") ok++
+        else if (tok == "Partial") partial++
+        else if (tok == "Missing") missing++
+        else if (tok == "Contradicted") contradicted++
+        else if (tok == "Unverifiable") unverifiable++
+      }
+    }
+    next
+  }
+  { in_table = 0; verdict_col = 0 }
+  END { printf "%d %d %d %d %d\n", ok, partial, missing, contradicted, unverifiable }
+  ' "$matrix"
 }
 
 row_html() {
@@ -166,11 +227,7 @@ OK_N=0; PARTIAL_N=0; MISSING_N=0; CONTR_N=0; UNVER_N=0
 HAS_MATRIX=0
 if [[ -f "$MATRIX" ]]; then
   HAS_MATRIX=1
-  OK_N=$(count_verdict "$MATRIX" "OK")
-  PARTIAL_N=$(count_verdict "$MATRIX" "Partial")
-  MISSING_N=$(count_verdict "$MATRIX" "Missing")
-  CONTR_N=$(count_verdict "$MATRIX" "Contradicted")
-  UNVER_N=$(count_verdict "$MATRIX" "Unverifiable")
+  read -r OK_N PARTIAL_N MISSING_N CONTR_N UNVER_N < <(matrix_verdict_counts "$MATRIX")
 fi
 
 TOTAL_V=$((OK_N + PARTIAL_N + MISSING_N + CONTR_N + UNVER_N))

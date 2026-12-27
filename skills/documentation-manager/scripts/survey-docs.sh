@@ -15,15 +15,6 @@ usage() {
   echo "Usage: survey-docs.sh [--readme|--adrs|--claim-scope|--include-examples] [ROOT]" >&2
 }
 
-is_markdown() {
-  local base_lc
-  base_lc=$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')
-  case "$base_lc" in
-    *.md|*.markdown|*.mdx) return 0 ;;
-    *) return 1 ;;
-  esac
-}
-
 rel_from() {
   local abs="$1"
   printf '%s\n' "${abs#"$ROOT"/}"
@@ -37,25 +28,20 @@ in_examples() {
   esac
 }
 
-is_adr_home() {
-  local dir_lc="/$1/"
-  case "$dir_lc" in
-    */adr/*|*/adrs/*|*/.adr/*|*/decisions/*|*/architecture-decisions/*)
-      return 0 ;;
-  esac
-  return 1
-}
-
 is_adr() {
   local rel="$1"
-  local base="${rel##*/}"
-  local dir="."
-  [[ "$rel" == */* ]] && dir="${rel%/*}"
-  local base_lc dir_lc
-  base_lc=$(printf '%s' "$base" | tr '[:upper:]' '[:lower:]')
-  dir_lc=$(printf '%s' "$dir" | tr '[:upper:]' '[:lower:]')
-
-  is_markdown "$base" || return 1
+  local path_lc base_lc dir_lc
+  path_lc=$(printf '%s' "$rel" | tr '[:upper:]' '[:lower:]')
+  base_lc="${path_lc##*/}"
+  case "$base_lc" in
+    *.md|*.markdown|*.mdx) ;;
+    *) return 1 ;;
+  esac
+  if [[ "$path_lc" == */* ]]; then
+    dir_lc="${path_lc%/*}"
+  else
+    dir_lc="."
+  fi
 
   # Filename ADR-001… / adr_0001… / ADR001… (not substring *adr*)
   if [[ "$base_lc" =~ ^adr[-_]?[0-9]+ ]]; then
@@ -63,9 +49,13 @@ is_adr() {
   fi
 
   # Numbered NNN-title.md only inside a real ADR home
-  if is_adr_home "$dir_lc" && [[ "$base_lc" =~ ^[0-9]{3,4}- ]]; then
-    return 0
-  fi
+  case "/$dir_lc/" in
+    */adr/*|*/adrs/*|*/.adr/*|*/decisions/*|*/architecture-decisions/*)
+      if [[ "$base_lc" =~ ^[0-9]{3,4}- ]]; then
+        return 0
+      fi
+      ;;
+  esac
 
   return 1
 }

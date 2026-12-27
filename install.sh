@@ -117,19 +117,18 @@ strip_block() {
   [[ -f "$file" ]] || return 0
   local tmp
   tmp="$(mktemp)"
+  # One pass: remove the marked block, preserve leading lines/blanks, trim
+  # trailing blank lines. (The old two-awk pipeline deleted leading blanks.)
   awk -v b="$BEGIN_MARKER" -v e="$END_MARKER" '
     $0 == b { skip = 1; next }
     $0 == e { skip = 0; next }
-    !skip   { print }
-  ' "$file" > "$tmp"
-  awk 'NF {p=1} p {print}' "$tmp" | awk '
-    { lines[NR] = $0 }
+    skip { next }
+    { lines[++n] = $0 }
     END {
-      n = NR
       while (n > 0 && lines[n] ~ /^[[:space:]]*$/) { n-- }
       for (i = 1; i <= n; i++) print lines[i]
     }
-  ' > "$file"
+  ' "$file" > "$tmp" && mv "$tmp" "$file"
   rm -f "$tmp"
 }
 

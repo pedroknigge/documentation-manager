@@ -16,24 +16,25 @@ echo "→ Validating $SKILL_DIR"
 
 [[ -f "$SKILL_FILE" ]] || fail "SKILL.md not found: $SKILL_FILE"
 
-head -1 "$SKILL_FILE" | grep -q '^---' || fail "Missing YAML frontmatter start (---)"
+IFS= read -r FIRST_LINE < "$SKILL_FILE" || true
+[[ "$FIRST_LINE" == '---'* ]] || fail "Missing YAML frontmatter start (---)"
 
 FM=$(awk 'BEGIN{n=0} /^---$/{n++; next} n==1{print} n==2{exit}' "$SKILL_FILE")
 
-echo "$FM" | grep -q '^name:' || fail "Missing name:"
-echo "$FM" | grep -q '^description:' || fail "Missing description:"
+grep -q '^name:' <<< "$FM" || fail "Missing name:"
+grep -q '^description:' <<< "$FM" || fail "Missing description:"
 
 NAME_VAL=$(echo "$FM" | awk -F': *' '/^name:/{print $2; exit}' | tr -d '"' | tr -d "'")
 [[ "$NAME_VAL" == "$NAME" ]] || fail "name '$NAME_VAL' != directory '$NAME'"
 ok "name matches directory ($NAME)"
 
-if echo "$FM" | grep -q 'version:'; then
+if grep -q 'version:' <<< "$FM"; then
   VER=$(echo "$FM" | awk -F'"' '/version:/{print $2; exit}')
   [[ -n "$VER" ]] || VER=$(echo "$FM" | awk -F"'" '/version:/{print $2; exit}')
   [[ -n "$VER" ]] || fail "version present but empty"
   ok "version: $VER"
   # >= 2.0.0
-  echo "$VER" | grep -Eq '^[2-9]\.' || \
+  grep -Eq '^[2-9]\.' <<< "$VER" || \
     fail "expected version >= 2.0.0, got $VER"
   ok "version is >= 2.0.0"
 else
@@ -56,7 +57,7 @@ DESC_LEN=${#DESC_FLAT}
 [[ "$DESC_LEN" -gt 0 ]] || fail "description empty"
 [[ "$DESC_LEN" -le "$MAX_DESC" ]] || fail "description length $DESC_LEN > $MAX_DESC"
 ok "description length $DESC_LEN ≤ $MAX_DESC"
-echo "$DESC_FLAT" | grep -q "^v${VER} —" || fail "description must start with v${VER} —"
+grep -q "^v${VER} —" <<< "$DESC_FLAT" || fail "description must start with v${VER} —"
 ok "description starts with v${VER} —"
 
 # Canonical version locations. History lives in CHANGELOG only; roadmap and
@@ -199,41 +200,98 @@ grep -F -q "Next actions" "$SKILL_DIR/references/feature-readme-template.md" || 
   fail "feature-readme-template missing Next actions"
 ok "feature-readme-template has Canonical authority + Cold-agent readable"
 
-echo "$NAME_VAL" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$' || fail "name violates agentskills.io pattern"
+grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$' <<< "$NAME_VAL" || fail "name violates agentskills.io pattern"
 
-# Truth checks that run before the behavioral suite: relative doc links and
-# the repo's own claims matrix. Both are air-gapped.
-bash "$ROOT/scripts/check-contract.sh" || fail "contract manifest failed"
-bash "$ROOT/scripts/check-doc-links.sh" || fail "doc link check failed"
-python3 "$ROOT/scripts/check-doc-anchors.py" || fail "doc anchor check failed"
-if [[ -f "$ROOT/docs/audit/claims-matrix.md" ]]; then
-  bash "$RUNTIME/audit-claims.sh" "$ROOT" || fail "claims matrix gate failed"
-  ok "claims matrix gate passes (critical Contradicted = 0)"
-fi
-
-if [[ -f "$ROOT/tests/test_site.py" ]]; then
-  python3 -m unittest tests.test_site || fail "site tests failed"
-  ok "site tests pass (version, links, ids, facts)"
-fi
+# Independent truth checks + behavioral suite run in parallel. All are
+# air-gapped and read-only on tracked files, so wall time is the slowest
+# stage instead of the sum (shellcheck is the long pole).
+TMPD="$(mktemp -d)"
+trap 'rm -rf "$TMPD"' EXIT
+BG_NAMES=()
+BG_PIDS=()
+bg() {
+  local name="$1"; shift
+  ( "$@" ) >"$TMPD/$name.log" 2>&1 &
+  BG_NAMES+=("$name")
+  BG_PIDS+=("$!")
+}
+bg_pid() {
+  local want="$1" i
+  for i in "${!BG_NAMES[@]}"; do
+    if [[ "${BG_NAMES[$i]}" == "$want" ]]; then
+      printf '%s' "${BG_PIDS[$i]}"
+      return 0
+    fi
+  done
+  return 1
+}
+has_bg() { bg_pid "$1" >/dev/null 2>&1; }
+finish() {
+  local name="$1" msg="$2" rc=0 pid
+  pid="$(bg_pid "$name")"
+  wait "$pid" || rc=$?
+  if [[ -s "$TMPD/$name.log" ]]; then
+    cat "$TMPD/$name.log"
+  fi
+  [[ "$rc" -eq 0 ]] || fail "$msg"
+}
 
 if command -v shellcheck >/dev/null 2>&1; then
-  shellcheck -S warning \
+  bg shellcheck shellcheck -S warning \
     "$ROOT/install.sh" \
     "$ROOT"/scripts/*.sh \
     "$SKILL_DIR"/scripts/*.sh \
-    "$SKILL_DIR"/scripts/lib/*.sh || fail "shellcheck failed"
-  ok "shellcheck clean (warning level)"
+    "$SKILL_DIR"/scripts/lib/*.sh
 else
   echo "… shellcheck not installed locally (release-gate runs it)"
 fi
 
 HARDEN="$ROOT/scripts/test-skill-hardening.sh"
 if [[ -f "$HARDEN" ]]; then
-  echo ""
-  bash "$HARDEN" || fail "test-skill-hardening.sh failed"
+  bg hardening bash "$HARDEN"
 else
   fail "missing scripts/test-skill-hardening.sh"
 fi
+
+bg contract bash "$ROOT/scripts/check-contract.sh"
+bg links bash "$ROOT/scripts/check-doc-links.sh"
+bg anchors python3 "$ROOT/scripts/check-doc-anchors.py"
+if [[ -f "$ROOT/docs/audit/claims-matrix.md" ]]; then
+  bg claims bash "$RUNTIME/audit-claims.sh" "$ROOT"
+fi
+if [[ -f "$ROOT/tests/test_site.py" ]]; then
+  bg site python3 -m unittest tests.test_site
+fi
+if [[ -f "$ROOT/scripts/bench-gate.py" && -f "$ROOT/docs/audit/perf-baseline.json" \
+  && -f "$ROOT/docs/audit/perf-after.json" && -f "$ROOT/docs/audit/perf-report.md" ]]; then
+  bg perf python3 "$ROOT/scripts/bench-gate.py" --check \
+    "$ROOT/docs/audit/perf-baseline.json" \
+    "$ROOT/docs/audit/perf-after.json" \
+    "$ROOT/docs/audit/perf-report.md"
+fi
+
+finish contract "contract manifest failed"
+finish links "doc link check failed"
+finish anchors "doc anchor check failed"
+if has_bg claims; then
+  finish claims "claims matrix gate failed"
+  ok "claims matrix gate passes (critical Contradicted = 0)"
+fi
+if has_bg site; then
+  finish site "site tests failed"
+  ok "site tests pass (version, links, ids, facts)"
+fi
+if has_bg perf; then
+  finish perf "perf evidence check failed"
+  ok "perf evidence matches saved report"
+fi
+if has_bg shellcheck; then
+  finish shellcheck "shellcheck failed"
+  ok "shellcheck clean (warning level)"
+fi
+
+echo ""
+finish hardening "test-skill-hardening.sh failed"
 
 echo ""
 echo "✅ Validation passed for $SKILL_DIR"

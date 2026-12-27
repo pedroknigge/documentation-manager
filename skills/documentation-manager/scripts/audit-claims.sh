@@ -46,7 +46,7 @@ fi
 #       --base is missing, not a commit, or not in this clone
 set -euo pipefail
 
-SCRIPT_NAME="$(basename "$0")"
+SCRIPT_NAME="${0##*/}"
 
 # Shared awk helpers for Markdown pipe tables. Prepend to every table awk
 # program (`awk -v X=1 "$AWK_CELLS"' ... '`). Three cell modes:
@@ -324,43 +324,109 @@ resolve_matrix() {
 
 # Hits in the §6.0 change set only (never a full-tree grep).
 # Prints path<TAB>lineno<TAB>line for lines containing @claim.
+# One awk over all changed files (not one fork per file).
 collect_change_set_hits() {
-  local changed_files
+  local changed_files rel
+  local -a hit_files=()
   changed_files=$(list_changed_files "$ROOT" "$BASE") || exit $?
   while IFS= read -r rel; do
     [[ -z "${rel:-}" ]] && continue
-    if [[ ! -f "$ROOT/$rel" ]]; then
-      continue
+    if [[ -f "$ROOT/$rel" ]]; then
+      hit_files+=("$ROOT/$rel")
     fi
-    awk -v rel="$rel" '
-      { gsub(/\r/, "") }
-      index($0, "@claim") { print rel "\t" NR "\t" $0 }
-    ' "$ROOT/$rel"
   done < <(printf '%s\n' "$changed_files" | sort -u)
+  [[ ${#hit_files[@]} -eq 0 ]] && return 0
+  awk -v root="$ROOT/" '
+    { gsub(/\r/, "") }
+    index($0, "@claim") {
+      rel = FILENAME
+      if (index(rel, root) == 1) rel = substr(rel, length(root) + 1)
+      print rel "\t" FNR "\t" $0
+    }
+  ' "${hit_files[@]}"
 }
 
-# Matrix IDs only (read-only). Empty / missing id cells are skipped — never invented.
-list_matrix_ids() {
+# Single-pass matrix index: ids, anchors, haken tokens and stewards are read in
+# one awk per run instead of one awk per id. Globals are reset per call.
+declare -gA M_HAS=() M_ANCHOR=() M_HAKEN=() M_STEWARD=()
+load_matrix_index() {
   local matrix="$1"
-  awk "$AWK_CELLS"'
-  BEGIN { id_col = 0; in_table = 0 }
+  [[ -f "$matrix" ]] || return 0
+  M_HAS=(); M_ANCHOR=(); M_HAKEN=(); M_STEWARD=()
+  local id anchor haken steward source ap
+  # Unit separator (non-whitespace IFS): tab would collapse empty fields.
+  while IFS=$'\037' read -r id anchor haken steward source; do
+    [[ -z "${id:-}" ]] && continue
+    if [[ ! -v M_HAS[$id] ]]; then
+      M_HAS[$id]=1
+      M_ANCHOR[$id]="$anchor"
+      M_HAKEN[$id]="$haken"
+    fi
+    if [[ -n "$steward" ]]; then
+      if [[ -n "$source" && ! -v M_STEWARD[$source] ]]; then
+        M_STEWARD[$source]="$steward"
+      fi
+      ap="${anchor#anchor.path=}"
+      if [[ -n "$ap" && ! -v M_STEWARD[$ap] ]]; then
+        M_STEWARD[$ap]="$steward"
+      fi
+    fi
+  done < <(awk "$AWK_CELLS"'
+  function norm_anchor(s) {
+    sub(/^anchor\.path=/, "", s)
+    return s
+  }
+  function token_in(s,   n, i, t) {
+    n = split(s, t, /[^A-Za-z-]+/)
+    for (i = 1; i <= n; i++) {
+      if (t[i] ~ /^(hold|escalate|break|for-review)$/) return t[i]
+    }
+    return ""
+  }
+  BEGIN {
+    id_col = 0; anchor_col = 0; haken_col = 0; action_col = 0
+    steward_col = 0; source_col = 0; in_table = 0
+  }
   /^[[:space:]]*\|/ {
     if (is_sep_row($0)) next
     n = split_cells_md($0, cells)
     if (!in_table) {
-      id_col = 0
+      id_col = 0; anchor_col = 0; haken_col = 0; action_col = 0
+      steward_col = 0; source_col = 0
       for (i = 1; i <= n; i++) {
         low = tolower(cells[i])
         if (low == "id" || low == "claim id") id_col = i
+        if (low == "anchor" || low == "anchor path") anchor_col = i
+        if (low == "haken") haken_col = i
+        if (low == "action") action_col = i
+        if (low == "steward" || low == "claim steward" || low == "owner") steward_col = i
+        if (low == "source doc" || low == "source") source_col = i
       }
       if (id_col > 0) { in_table = 1; next }
       next
     }
-    if (id_col > 0 && id_col <= n && cells[id_col] != "") print cells[id_col]
+    if (id_col > 0 && id_col <= n && cells[id_col] != "") {
+      id = cells[id_col]
+      anchor = (anchor_col > 0 && anchor_col <= n) ? norm_anchor(cells[anchor_col]) : ""
+      h = ""
+      if (haken_col > 0 && haken_col <= n) h = token_in(cells[haken_col])
+      if (h == "" && action_col > 0 && action_col <= n && cells[action_col] ~ /haken=/) {
+        if (match(cells[action_col], /haken=(hold|escalate|break|for-review)/)) {
+          h = substr(cells[action_col], RSTART + 6, RLENGTH - 6)
+        }
+      }
+      steward = ""
+      if (steward_col > 0 && steward_col <= n) {
+        own = cells[steward_col]
+        if (own != "" && own != "-" && toupper(own) != "TBD") steward = own
+      }
+      source = (source_col > 0 && source_col <= n) ? cells[source_col] : ""
+      print id "\037" anchor "\037" h "\037" steward "\037" source
+    }
     next
   }
-  { in_table = 0; id_col = 0 }
-  ' "$matrix"
+  { in_table = 0 }
+  ' "$matrix")
 }
 
 # Parse @claim breadcrumbs in the §6.0 change set into PARSED. Malformed
@@ -386,7 +452,7 @@ parse_touched_claims() {
         continue
       fi
       PARSED+="${path}"$'\t'"${lineno}"$'\t'"${a}"$'\t'"${b}"$'\t'"${c}"$'\t'"${d}"$'\n'
-    done < <(printf '%s\n' "$parse_in" | parse_claim_lines)
+    done < <(parse_claim_lines <<< "$parse_in")
   fi
   if [[ "$fails" -gt 0 ]]; then
     echo "$SCRIPT_NAME: HITL ($fails malformed @claim; do not invent fields${suffix})" >&2
@@ -425,7 +491,9 @@ index_touched_claims() {
 
 # stdin: path<TAB>lineno<TAB>line  →  OK|HITL rows (tab-separated)
 parse_claim_lines() {
+  # FS is tab only: paths may contain spaces; the third field is the full line.
   awk -v OFS='\t' '
+  BEGIN { FS = "\t" }
   function trim(s) {
     gsub(/\r/, "", s)
     gsub(/^[[:space:]]+|[[:space:]]+$/, "", s)
@@ -449,6 +517,7 @@ parse_claim_lines() {
     rest = trim(rest)
     id = ""; parent = ""; plane = ""; status = ""
     parent_seen = 0
+    id_seen = 0
     malformed = ""
     ntok = split(rest, toks, /[[:space:]]+/)
     if (rest == "" || ntok == 0) malformed = "missing required field id"
@@ -463,7 +532,9 @@ parse_claim_lines() {
       k = substr(tok, 1, eq - 1)
       v = substr(tok, eq + 1)
       if (k == "id") {
-        if (id != "") { malformed = "duplicate id="; break }
+        if (id_seen) { malformed = "duplicate id="; break }
+        id_seen = 1
+        if (v == "") { malformed = "empty id="; break }
         id = v
       } else if (k == "parent") {
         if (parent_seen) { malformed = "two parent= keys"; break }
@@ -501,9 +572,8 @@ parse_claim_lines() {
 if [[ "$LIST_CLAIMS" -eq 1 ]]; then
   resolve_matrix
 
-  MATRIX_IDS=""
   if [[ -n "$MATRIX" ]]; then
-    MATRIX_IDS=$'\n'"$(list_matrix_ids "$MATRIX")"$'\n'
+    load_matrix_index "$MATRIX"
   fi
 
   parse_in="$(collect_change_set_hits)" || exit $?
@@ -518,15 +588,15 @@ if [[ "$LIST_CLAIMS" -eq 1 ]]; then
         continue
       fi
       echo "${path}:${lineno}"$'\t'"id=${a}"$'\t'"parent=${b}"$'\t'"plane=${c}"$'\t'"status=${d}"
-      if [[ -n "$MATRIX_IDS" ]]; then
-        if [[ "$MATRIX_IDS" != *$'\n'"$a"$'\n'* ]]; then
+      if [[ -n "$MATRIX" ]]; then
+        if [[ ! -v M_HAS[$a] ]]; then
           echo "$SCRIPT_NAME: note: breadcrumb id=${a} in ${path}:${lineno} not in matrix (read-only)" >&2
         fi
-        if [[ "$b" != "-" && "$MATRIX_IDS" != *$'\n'"$b"$'\n'* ]]; then
+        if [[ "$b" != "-" && ! -v M_HAS[$b] ]]; then
           echo "$SCRIPT_NAME: note: breadcrumb parent=${b} in ${path}:${lineno} not in matrix (read-only)" >&2
         fi
       fi
-    done < <(printf '%s\n' "$parse_in" | parse_claim_lines)
+    done < <(parse_claim_lines <<< "$parse_in")
   fi
 
   if [[ "$FAILS" -gt 0 ]]; then
@@ -535,86 +605,6 @@ if [[ "$LIST_CLAIMS" -eq 1 ]]; then
   fi
   exit 0
 fi
-
-# Normalized Anchor path for one matrix id (empty if absent / no row).
-get_matrix_anchor() {
-  local matrix="$1" want="$2"
-  awk -v want="$want" "$AWK_CELLS"'
-  function norm_anchor(s) {
-    sub(/^anchor\.path=/, "", s)
-    return s
-  }
-  BEGIN { id_col = 0; anchor_col = 0; in_table = 0 }
-  /^[[:space:]]*\|/ {
-    if (is_sep_row($0)) next
-    n = split_cells_md($0, cells)
-    if (!in_table) {
-      id_col = 0
-      anchor_col = 0
-      for (i = 1; i <= n; i++) {
-        low = tolower(cells[i])
-        if (low == "id" || low == "claim id") id_col = i
-        if (low == "anchor" || low == "anchor path") anchor_col = i
-      }
-      if (id_col > 0) { in_table = 1; next }
-      next
-    }
-    if (id_col > 0 && id_col <= n && cells[id_col] == want) {
-      if (anchor_col > 0 && anchor_col <= n) print norm_anchor(cells[anchor_col])
-      else print ""
-      exit
-    }
-    next
-  }
-  { in_table = 0; id_col = 0; anchor_col = 0 }
-  ' "$matrix"
-}
-
-# Existing captain Haken token from a Haken column or Action note (empty if none).
-get_matrix_haken() {
-  local matrix="$1" want="$2"
-  awk -v want="$want" "$AWK_CELLS"'
-  function token_in(s,   n, i, t) {
-    n = split(s, t, /[^A-Za-z-]+/)
-    for (i = 1; i <= n; i++) {
-      if (t[i] ~ /^(hold|escalate|break|for-review)$/) return t[i]
-    }
-    return ""
-  }
-  BEGIN { id_col = 0; haken_col = 0; action_col = 0; in_table = 0 }
-  /^[[:space:]]*\|/ {
-    if (is_sep_row($0)) next
-    n = split_cells_md($0, cells)
-    if (!in_table) {
-      id_col = 0; haken_col = 0; action_col = 0
-      for (i = 1; i <= n; i++) {
-        low = tolower(cells[i])
-        if (low == "id" || low == "claim id") id_col = i
-        if (low == "haken") haken_col = i
-        if (low == "action") action_col = i
-      }
-      if (id_col > 0) { in_table = 1; next }
-      next
-    }
-    if (id_col > 0 && id_col <= n && cells[id_col] == want) {
-      if (haken_col > 0 && haken_col <= n) {
-        tok = token_in(cells[haken_col])
-        if (tok != "") { print tok; exit }
-      }
-      if (action_col > 0 && action_col <= n && cells[action_col] ~ /haken=/) {
-        if (match(cells[action_col], /haken=(hold|escalate|break|for-review)/)) {
-          print substr(cells[action_col], RSTART + 6, RLENGTH - 6)
-          exit
-        }
-      }
-      print ""
-      exit
-    }
-    next
-  }
-  { in_table = 0; id_col = 0; haken_col = 0; action_col = 0 }
-  ' "$matrix"
-}
 
 # Ops TSV:
 #   KIND=matrix: mode<TAB>id<TAB>path<TAB>lineno<TAB>status
@@ -680,6 +670,7 @@ apply_ops() {
     haken_col = 0
     in_table = 0
     flushed = 0
+    saw_header = 0
     ncol = 0
   }
   function flush_inserts(   i) {
@@ -710,6 +701,7 @@ apply_ops() {
       }
       if (id_col > 0) {
         in_table = 1
+        saw_header = 1
         ncol = n
         print
         next
@@ -752,7 +744,25 @@ apply_ops() {
     }
     print
   }
-  END { if (in_table) flush_inserts() }
+  END {
+    if (in_table) flush_inserts()
+    # Matrix exists but has no claims table (e.g. a heading only): append the
+    # canonical header before insert rows instead of silently dropping them.
+    if (!saw_header) {
+      any = 0
+      for (i = 1; i <= nops; i++) if (op_mode[i] == "insert") any = 1
+      if (any) {
+        ncol = 8
+        id_col = 1; claim_col = 2; source_col = 3; evidence_col = 4
+        anchor_col = 5; severity_col = 6; verdict_col = 7; action_col = 8
+        haken_col = 0
+        print ""
+        print "| ID | Claim | Source doc | Code evidence | Anchor | Severity | Verdict | Action |"
+        print "|----|-------|------------|---------------|--------|----------|---------|--------|"
+        flush_inserts()
+      }
+    }
+  }
   ' "$matrix" > "$tmp"
   mv "$tmp" "$matrix"
 }
@@ -777,8 +787,8 @@ EOF
   fi
 
   index_touched_claims
+  load_matrix_index "$MATRIX"
 
-  MATRIX_IDS=$'\n'"$(list_matrix_ids "$MATRIX")"$'\n'
   HITL_REFUSE=0
   ops="$(mktemp)"
   : > "$ops"
@@ -792,8 +802,8 @@ EOF
     path="${id_path[$cid]}"
     lineno="${id_line[$cid]}"
     status="${id_status[$cid]}"
-    if [[ "$MATRIX_IDS" == *$'\n'"$cid"$'\n'* ]]; then
-      existing_anchor="$(get_matrix_anchor "$MATRIX" "$cid")"
+    if [[ -v M_HAS[$cid] ]]; then
+      existing_anchor="${M_ANCHOR[$cid]:-}"
       if [[ -n "$existing_anchor" && "$existing_anchor" != "$path" ]]; then
         HITL_REFUSE=$((HITL_REFUSE + 1))
         echo "$SCRIPT_NAME: HITL: refuse overwrite id=${cid} — existing anchor=${existing_anchor} breadcrumb=${path} (captain decides supersede; not date-wins)" >&2
@@ -828,11 +838,8 @@ if [[ "$RECORD_HAKEN" -eq 1 ]]; then
   [[ -z "$PARSED" ]] && exit 0
 
   index_touched_claims
+  load_matrix_index "$MATRIX"
 
-  MATRIX_IDS=$'\n\n'
-  if [[ -f "$MATRIX" ]]; then
-    MATRIX_IDS=$'\n'"$(list_matrix_ids "$MATRIX")"$'\n'
-  fi
   HITL_REFUSE=0
   ops="$(mktemp)"
   : > "$ops"
@@ -856,8 +863,8 @@ if [[ "$RECORD_HAKEN" -eq 1 ]]; then
     path="${id_path[$cid]}"
     lineno="${id_line[$cid]}"
     status="${id_status[$cid]}"
-    if [[ -f "$MATRIX" && "$MATRIX_IDS" == *$'\n'"$cid"$'\n'* ]]; then
-      existing_anchor="$(get_matrix_anchor "$MATRIX" "$cid")"
+    if [[ -f "$MATRIX" && -v M_HAS[$cid] ]]; then
+      existing_anchor="${M_ANCHOR[$cid]:-}"
       if [[ -n "$existing_anchor" && "$existing_anchor" != "$path" ]]; then
         HITL_REFUSE=$((HITL_REFUSE + 1))
         echo "$SCRIPT_NAME: HITL: refuse overwrite id=${cid} — existing anchor=${existing_anchor} breadcrumb=${path} (captain decides supersede; not date-wins)" >&2
@@ -881,8 +888,8 @@ if [[ "$RECORD_HAKEN" -eq 1 ]]; then
     fi
 
     existing_haken=""
-    if [[ -f "$MATRIX" ]]; then
-      existing_haken="$(get_matrix_haken "$MATRIX" "$cid")"
+    if [[ -f "$MATRIX" && -v M_HAS[$cid] ]]; then
+      existing_haken="${M_HAKEN[$cid]:-}"
     fi
     if [[ -n "$existing_haken" && "$existing_haken" != "$token" ]]; then
       HITL_REFUSE=$((HITL_REFUSE + 1))
@@ -890,7 +897,7 @@ if [[ "$RECORD_HAKEN" -eq 1 ]]; then
       continue
     fi
 
-    if [[ "$MATRIX_IDS" == *$'\n'"$cid"$'\n'* ]]; then
+    if [[ -v M_HAS[$cid] ]]; then
       printf 'update\t%s\t%s\t%s\t%s\t%s\n' "$cid" "$path" "$lineno" "$token" "$parent" >> "$ops"
       echo "haken"$'\t'"record"$'\t'"id=${cid}"$'\t'"${path}:${lineno}"$'\t'"parent=${parent}"$'\t'"${token}"
     else
@@ -984,104 +991,61 @@ fi
 
 # --- provenance (opt-in report; never writes; never invents owner from git) ---
 
-trim_ws() {
-  local s="${1-}"
-  s="${s#"${s%%[![:space:]]*}"}"
-  s="${s%"${s##*[![:space:]]}"}"
-  printf '%s' "$s"
-}
-
 # Honest buckets only — not a raw email dump. Conservative: unknown if empty;
 # bot/agent only on closed signals; else human. Never copies this into owner.
+BUCKET=""
 provenance_bucket() {
-  local ident
-  ident="$(trim_ws "${1-}")"
+  local ident="${1-}"
+  ident="${ident#"${ident%%[![:space:]]*}"}"
+  ident="${ident%"${ident##*[![:space:]]}"}"
   if [[ -z "$ident" || "$ident" == "<>" || "$ident" == "< >" ]]; then
-    printf '%s\n' unknown
-    return
+    BUCKET=unknown
+    return 0
   fi
-  local low
-  low=$(printf '%s' "$ident" | tr '[:upper:]' '[:lower:]')
+  local low="${ident,,}"
   case "$low" in
     *"[bot]"*|*"dependabot"*|*"github-actions"*|*"github actions"*|*"cursor-agent"*|*"cursoragent"*)
-      printf '%s\n' "bot/agent"
-      return
+      BUCKET="bot/agent"
+      return 0
       ;;
   esac
   if [[ "$low" =~ [+][a-z0-9._-]*bot@ ]] || [[ "$low" =~ (^|[^[:alnum:]])bot@ ]]; then
-    printf '%s\n' "bot/agent"
-    return
+    BUCKET="bot/agent"
+    return 0
   fi
-  printf '%s\n' human
+  BUCKET=human
 }
 
-# YAML/frontmatter owner: on the file (markdown --- block). Empty if none.
+# YAML/frontmatter owner: on the file (markdown --- block). Sets FM_OWNER.
+FM_OWNER=""
 extract_frontmatter_owner() {
-  local file="$1"
+  local file="$1" line val in_fm=0
+  FM_OWNER=""
   [[ -f "$file" ]] || return 0
-  awk '
-    BEGIN { in_fm = 0 }
-    NR == 1 && $0 ~ /^---[[:space:]]*$/ { in_fm = 1; next }
-    in_fm && $0 ~ /^---[[:space:]]*$/ { exit }
-    in_fm && $0 ~ /^owner:[[:space:]]*/ {
-      sub(/^owner:[[:space:]]*/, "")
-      gsub(/^["'\'']+|["'\'']+$/, "")
-      gsub(/^[[:space:]]+|[[:space:]]+$/, "")
-      if ($0 != "" && $0 != "null" && $0 != "~" && $0 != "-" && $0 != "TBD") print $0
-      exit
-    }
-  ' "$file"
-}
-
-# Claim steward / Owner column for rows whose Source or Anchor is this path.
-extract_steward_owner() {
-  local matrix="$1" want="$2"
-  [[ -f "$matrix" && -n "$want" ]] || return 0
-  awk -v want="$want" "$AWK_CELLS"'
-  function norm_path(s) {
-    sub(/^anchor\.path=/, "", s)
-    return s
-  }
-  BEGIN { id_col = 0; steward_col = 0; source_col = 0; anchor_col = 0; in_table = 0 }
-  /^[[:space:]]*\|/ {
-    if (is_sep_row($0)) next
-    n = split_cells_md($0, cells)
-    if (!in_table) {
-      id_col = 0; steward_col = 0; source_col = 0; anchor_col = 0
-      for (i = 1; i <= n; i++) {
-        low = tolower(cells[i])
-        if (low == "id" || low == "claim id") id_col = i
-        if (low == "steward" || low == "claim steward" || low == "owner") steward_col = i
-        if (low == "source doc" || low == "source") source_col = i
-        if (low == "anchor" || low == "anchor path") anchor_col = i
-      }
-      if (id_col > 0) { in_table = 1; next }
-      next
-    }
-    if (steward_col == 0 || steward_col > n) next
-    own = cells[steward_col]
-    if (own == "" || own == "-" || toupper(own) == "TBD") next
-    hit = 0
-    if (source_col > 0 && source_col <= n && cells[source_col] == want) hit = 1
-    if (anchor_col > 0 && anchor_col <= n && norm_path(cells[anchor_col]) == want) hit = 1
-    if (hit) { print own; exit }
-    next
-  }
-  { in_table = 0; id_col = 0; steward_col = 0; source_col = 0; anchor_col = 0 }
-  ' "$matrix"
-}
-
-# GitHub-style: first existing of .github/CODEOWNERS, CODEOWNERS, docs/CODEOWNERS.
-find_codeowners_file() {
-  local root="$1"
-  local cand
-  for cand in "$root/.github/CODEOWNERS" "$root/CODEOWNERS" "$root/docs/CODEOWNERS"; do
-    if [[ -f "$cand" ]]; then
-      printf '%s\n' "$cand"
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    if [[ "$in_fm" -eq 0 ]]; then
+      if [[ "$line" =~ ^---[[:space:]]*$ ]]; then
+        in_fm=1
+        continue
+      fi
       return 0
     fi
-  done
-  return 1
+    if [[ "$line" =~ ^---[[:space:]]*$ ]]; then
+      return 0
+    fi
+    if [[ "$line" =~ ^owner:[[:space:]]*(.*)$ ]]; then
+      val="${BASH_REMATCH[1]}"
+      val="${val#"${val%%[![:space:]]*}"}"
+      val="${val%"${val##*[![:space:]]}"}"
+      while [[ "$val" == \"* || "$val" == \'* ]]; do val="${val#?}"; done
+      while [[ "$val" == *\" || "$val" == *\' ]]; do val="${val%?}"; done
+      if [[ -n "$val" && "$val" != "null" && "$val" != "~" && "$val" != "-" && "$val" != "TBD" ]]; then
+        FM_OWNER="$val"
+      fi
+      return 0
+    fi
+  done < "$file"
 }
 
 # Last matching pattern wins. Subset: exact, dir/, and * globs. No invent.
@@ -1114,66 +1078,91 @@ path_matches_codeowners() {
   return 1
 }
 
-extract_codeowners_owner() {
-  local file="$1" path="$2"
-  [[ -f "$file" && -n "$path" ]] || return 0
-  local line pat owners last=""
-  while IFS= read -r line || [[ -n "$line" ]]; do
-    line="${line%%$'\r'}"
-    line="$(trim_ws "$line")"
-    [[ -z "$line" || "$line" == \#* ]] && continue
-    pat="${line%%[[:space:]]*}"
-    owners="$(trim_ws "${line#"$pat"}")"
-    [[ -z "$owners" ]] && continue
-    if path_matches_codeowners "$pat" "$path"; then
-      last="$owners"
+CODEOWNERS_LOADED=0
+CODEOWNERS_FILE=""
+CODEOWNERS_OWNER=""
+declare -a CO_PATS=() CO_OWNS=()
+load_codeowners() {
+  local root="$1" cand line owners
+  CODEOWNERS_LOADED=1
+  CODEOWNERS_FILE=""
+  for cand in "$root/.github/CODEOWNERS" "$root/CODEOWNERS" "$root/docs/CODEOWNERS"; do
+    if [[ -f "$cand" ]]; then
+      CODEOWNERS_FILE="$cand"
+      break
     fi
-  done < "$file"
-  if [[ -n "$last" ]]; then
-    printf '%s\n' "$last"
-  fi
+  done
+  CO_PATS=(); CO_OWNS=()
+  [[ -n "$CODEOWNERS_FILE" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%$'\r'}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ -z "$line" || "$line" == \#* ]] && continue
+    if [[ "$line" =~ ^([^[:space:]]+)[[:space:]]+(.+)$ ]]; then
+      owners="${BASH_REMATCH[2]}"
+      owners="${owners#"${owners%%[![:space:]]*}"}"
+      owners="${owners%"${owners##*[![:space:]]}"}"
+      [[ -z "$owners" ]] && continue
+      CO_PATS+=("${BASH_REMATCH[1]}")
+      CO_OWNS+=("$owners")
+    fi
+  done < "$CODEOWNERS_FILE"
+}
+
+codeowners_owner_for() {
+  local path="$1" i last=""
+  CODEOWNERS_OWNER=""
+  [[ ${#CO_PATS[@]} -gt 0 ]] || return 0
+  for ((i = 0; i < ${#CO_PATS[@]}; i++)); do
+    if path_matches_codeowners "${CO_PATS[$i]}" "$path"; then
+      last="${CO_OWNS[$i]}"
+    fi
+  done
+  CODEOWNERS_OWNER="$last"
 }
 
 # First hit: frontmatter owner: · claim steward · CODEOWNERS. Never git.
+EXPLICIT_OWNER="-"
+EXPLICIT_SRC="-"
 resolve_explicit_owner() {
   local root="$1" rel="$2" matrix="${3-}"
-  local own src
-  own="$(extract_frontmatter_owner "$root/$rel" || true)"
-  own="$(trim_ws "$own")"
-  if [[ -n "$own" ]]; then
-    printf '%s\t%s\n' "$own" "frontmatter"
+  EXPLICIT_OWNER="-"
+  EXPLICIT_SRC="-"
+  extract_frontmatter_owner "$root/$rel"
+  if [[ -n "$FM_OWNER" ]]; then
+    EXPLICIT_OWNER="$FM_OWNER"
+    EXPLICIT_SRC="frontmatter"
     return 0
   fi
-  if [[ -n "$matrix" && -f "$matrix" ]]; then
-    own="$(extract_steward_owner "$matrix" "$rel" || true)"
-    own="$(trim_ws "$own")"
-    if [[ -n "$own" ]]; then
-      printf '%s\t%s\n' "$own" "steward"
+  if [[ -n "$matrix" && -f "$matrix" && -v M_STEWARD[$rel] ]]; then
+    EXPLICIT_OWNER="${M_STEWARD[$rel]}"
+    EXPLICIT_SRC="steward"
+    return 0
+  fi
+  if [[ "$CODEOWNERS_LOADED" -eq 0 ]]; then
+    load_codeowners "$root"
+  fi
+  if [[ -n "$CODEOWNERS_FILE" ]]; then
+    codeowners_owner_for "$rel"
+    if [[ -n "$CODEOWNERS_OWNER" ]]; then
+      EXPLICIT_OWNER="$CODEOWNERS_OWNER"
+      EXPLICIT_SRC="codeowners"
       return 0
     fi
   fi
-  local cof
-  cof="$(find_codeowners_file "$root" || true)"
-  if [[ -n "$cof" ]]; then
-    own="$(extract_codeowners_owner "$cof" "$rel" || true)"
-    own="$(trim_ws "$own")"
-    if [[ -n "$own" ]]; then
-      printf '%s\t%s\n' "$own" "codeowners"
-      return 0
-    fi
-  fi
-  printf '%s\t%s\n' "-" "-"
 }
 
 # AS-IS git only. Empty / untracked → unknown. Never used as owner.
-git_first_author() {
-  local root="$1" rel="$2"
-  git -C "$root" log --diff-filter=A --format='%an <%ae>' -- "$rel" 2>/dev/null | tail -n 1
-}
-
-git_last_author() {
-  local root="$1" rel="$2"
-  git -C "$root" log -1 --format='%an <%ae>' -- "$rel" 2>/dev/null
+GIT_FIRST_IDENT=""
+GIT_LAST_IDENT=""
+read_git_authors() {
+  local root="$1" rel="$2" out line last=""
+  out=$(git -C "$root" log --diff-filter=A --format='%an <%ae>' -- "$rel" 2>/dev/null || true)
+  while IFS= read -r line; do last="$line"; done <<< "$out"
+  GIT_FIRST_IDENT="$last"
+  out=$(git -C "$root" log -1 --format='%an <%ae>' -- "$rel" 2>/dev/null || true)
+  GIT_LAST_IDENT="${out%%$'\n'*}"
 }
 
 if [[ "$GROUP_BY_PROVENANCE" -eq 1 ]]; then
@@ -1183,9 +1172,13 @@ if [[ "$GROUP_BY_PROVENANCE" -eq 1 ]]; then
 
   changed_files=$(list_changed_files "$ROOT" "$BASE") || exit $?
 
-  if [[ -z "$(trim_ws "$changed_files")" ]]; then
+  if [[ ! "$changed_files" =~ [^[:space:]] ]]; then
     echo "$SCRIPT_NAME: note: empty change set — no provenance rows (diff-first; do not full-tree)" >&2
     exit 0
+  fi
+
+  if [[ -n "$MATRIX" && -f "$MATRIX" ]]; then
+    load_matrix_index "$MATRIX"
   fi
 
   rows=""
@@ -1195,13 +1188,14 @@ if [[ "$GROUP_BY_PROVENANCE" -eq 1 ]]; then
 
   while IFS= read -r rel; do
     [[ -z "${rel:-}" ]] && continue
-    resolved="$(resolve_explicit_owner "$ROOT" "$rel" "$MATRIX")"
-    owner="${resolved%%$'\t'*}"
-    owner_src="${resolved#*$'\t'}"
-    first_ident="$(git_first_author "$ROOT" "$rel" || true)"
-    last_ident="$(git_last_author "$ROOT" "$rel" || true)"
-    first_b="$(provenance_bucket "$first_ident")"
-    last_b="$(provenance_bucket "$last_ident")"
+    resolve_explicit_owner "$ROOT" "$rel" "$MATRIX"
+    owner="$EXPLICIT_OWNER"
+    owner_src="$EXPLICIT_SRC"
+    read_git_authors "$ROOT" "$rel"
+    provenance_bucket "$GIT_FIRST_IDENT"
+    first_b="$BUCKET"
+    provenance_bucket "$GIT_LAST_IDENT"
+    last_b="$BUCKET"
     if [[ "$owner" == "-" ]]; then
       action="propose-owner-or-archive"
     else

@@ -17,6 +17,9 @@ trap 'rm -rf "$TMPDIR"' EXIT
 FAKE_HOME="$TMPDIR/fakehome"
 mkdir -p "$FAKE_HOME/.grok" "$FAKE_HOME/.claude" "$FAKE_HOME/.codex" "$FAKE_HOME/.agents" \
   "$FAKE_HOME/.gemini/config/skills" "$FAKE_HOME/.gemini/antigravity/skills"
+# Existing Codex notes with leading blank lines must survive install/re-run/uninstall.
+printf '\n\n# Existing codex notes\nKeep me\n' > "$FAKE_HOME/.codex/AGENTS.md"
+cp "$FAKE_HOME/.codex/AGENTS.md" "$TMPDIR/codex-prefix.expected"
 
 echo "→ First install"
 HOME="$FAKE_HOME" bash "$INSTALL_SH" 2>&1 | cat
@@ -56,6 +59,8 @@ done
 
 grep -q "BEGIN documentation-manager skill" "$FAKE_HOME/.codex/AGENTS.md" \
   || { echo "FAIL: codex block missing"; exit 1; }
+cmp -s "$TMPDIR/codex-prefix.expected" <(head -n 4 "$FAKE_HOME/.codex/AGENTS.md") \
+  || { echo "FAIL: install altered leading blank lines/content of AGENTS.md"; exit 1; }
 
 echo "✓ First install OK"
 
@@ -117,6 +122,8 @@ echo "→ Re-run (idempotent)"
 HOME="$FAKE_HOME" bash "$INSTALL_SH" 2>&1 | cat
 COUNT=$(grep -c "BEGIN documentation-manager skill" "$FAKE_HOME/.codex/AGENTS.md" || true)
 [[ "$COUNT" -eq 1 ]] || { echo "FAIL: codex block duplicated ($COUNT)"; exit 1; }
+cmp -s "$TMPDIR/codex-prefix.expected" <(head -n 4 "$FAKE_HOME/.codex/AGENTS.md") \
+  || { echo "FAIL: re-run altered leading blank lines/content of AGENTS.md"; exit 1; }
 echo "✓ Idempotent OK"
 
 echo "→ Uninstall"
@@ -128,6 +135,8 @@ HOME="$FAKE_HOME" bash "$INSTALL_SH" --uninstall 2>&1 | cat
 [[ ! -e "$FAKE_HOME/.gemini/antigravity/skills/documentation-manager" ]] || { echo "FAIL: Gemini antigravity still present after uninstall"; exit 1; }
 grep -q "BEGIN documentation-manager skill" "$FAKE_HOME/.codex/AGENTS.md" 2>/dev/null \
   && { echo "FAIL: codex block still present"; exit 1; }
+cmp -s "$TMPDIR/codex-prefix.expected" "$FAKE_HOME/.codex/AGENTS.md" \
+  || { echo "FAIL: uninstall altered leading blank lines/content of AGENTS.md"; exit 1; }
 
 echo "✓ Uninstall OK"
 echo ""
