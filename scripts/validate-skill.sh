@@ -211,6 +211,11 @@ if [[ -f "$ROOT/docs/audit/claims-matrix.md" ]]; then
   ok "claims matrix gate passes (critical Contradicted = 0)"
 fi
 
+if [[ -f "$ROOT/tests/test_site.py" ]]; then
+  python3 -m unittest tests.test_site || fail "site tests failed"
+  ok "site tests pass (version, links, ids, facts)"
+fi
+
 if command -v shellcheck >/dev/null 2>&1; then
   shellcheck -S warning \
     "$ROOT/install.sh" \

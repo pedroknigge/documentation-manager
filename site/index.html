@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation Manager — Docs that stay honest to the code.</title>
+  <meta name="description" content="Documentation Manager is an Agent Skill that builds and keeps a living knowledge base next to your code: one hub, code-anchored living claims and a local CI gate.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#000000">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pedroknigge.github.io/documentation-manager/">
+  <meta property="og:site_name" content="Documentation Manager">
+  <meta property="og:title" content="Documentation Manager — Docs that stay honest to the code.">
+  <meta property="og:description" content="One hub, code-anchored claims and a local gate that fails on a critical contradiction. On demand. Not an always-on daemon.">
+  <meta property="og:image" content="https://pedroknigge.github.io/documentation-manager/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Documentation Manager — Docs that stay honest to the code.">
+  <meta name="twitter:description" content="One hub, code-anchored claims and a local gate that fails on a critical contradiction. On demand. Not an always-on daemon.">
+  <meta name="twitter:image" content="https://pedroknigge.github.io/documentation-manager/assets/og.png">
+  <link rel="canonical" href="https://pedroknigge.github.io/documentation-manager/">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="llms.txt">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+  <script>document.documentElement.classList.add('js')</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Documentation Manager",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Cross-platform",
+  "softwareVersion": "2.6.2",
+  "description": "An Agent Skill that builds and keeps a living knowledge base next to your code: one hub, code-anchored living claims and a local CI gate.",
+  "downloadUrl": "https://github.com/pedroknigge/documentation-manager",
+  "license": "https://opensource.org/license/mit",
+  "author": {
+    "@type": "Person",
+    "name": "Pedro Knigge",
+    "url": "https://github.com/pedroknigge"
+  },
+  "sameAs": [
+    "https://github.com/pedroknigge/documentation-manager"
+  ],
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="#top" aria-label="Documentation Manager home">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M5.5 3.5h8.5l4.5 4.5v12.5h-13z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+          <path d="M14 3.5V8h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+          <path d="M8.5 12h7M8.5 15.5h4.5" fill="none" stroke="#3291ff" stroke-width="1.7" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand__name">Documentation Manager</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="#why">Why</a>
+        <a href="#truth">Truth check</a>
+        <a href="#claims">Living claims</a>
+        <a href="#bridges">Bridges</a>
+        <a href="#how">How it works</a>
+        <a href="#start">Start</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="nav__end">
+        <a class="nav__gh" href="https://github.com/pedroknigge/documentation-manager">GitHub <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--white btn--sm" href="#start">Install</a>
+        <button class="nav__menu" type="button" id="menu-button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span></button>
+      </div>
+    </div>
+    <div class="nav__mobile" id="mobile-menu" hidden>
+      <a href="#why">Why</a>
+      <a href="#truth">Truth check</a>
+      <a href="#claims">Living claims</a>
+      <a href="#bridges">Bridges</a>
+      <a href="#how">How it works</a>
+      <a href="#start">Start</a>
+      <a href="#faq">FAQ</a>
+      <a href="https://github.com/pedroknigge/documentation-manager">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="hero__bg" aria-hidden="true"><div class="hero__grid"></div><div class="hero__glow"></div></div>
+      <div class="wrap hero__inner">
+        <a class="pill" href="https://github.com/pedroknigge/documentation-manager/blob/main/CHANGELOG.md"><span class="dot dot--blue"></span>Documentation Manager 2.6.2 is out <span class="pill__arrow" aria-hidden="true">→</span></a>
+        <h1 class="hero__title"><span>Stop documenting for the archive.</span> <span class="dim">Start documenting for the agents.</span></h1>
+        <p class="hero__lead">Documentation Manager is an Agent Skill that builds and keeps a living knowledge base next to your code. One hub, code-anchored claims and a local gate that fails on a critical contradiction — so agents stop inventing architecture from vibes. On demand. Not an always-on daemon.</p>
+        <div class="hero__actions">
+          <button class="btn btn--white btn--lg" type="button" data-copy="npx skills add pedroknigge/documentation-manager">
+            <span class="btn__cmd">Install the skill</span>
+            <span class="copy-label">Copy</span>
+          </button>
+          <a class="btn btn--outline btn--lg" href="#truth">See the truth check <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="hero__meta">Agent Skill for Claude Code, Grok Build, Codex, Cursor and any SKILL.md host <span>·</span> MIT licensed</p>
+
+        <div class="hero-panel report-panel">
+          <input class="sr-input" type="radio" name="report-view" id="view-evidence" checked>
+          <input class="sr-input" type="radio" name="report-view" id="view-dunks">
+          <div class="hero-panel__bar">
+            <span class="window-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+            <span class="hero-panel__title">audit-claims.sh · claims-matrix.md</span>
+            <div class="report-switch" role="group" aria-label="Panel view">
+              <label for="view-evidence">Claims audit</label><label for="view-dunks">Change set</label>
+            </div>
+            <span class="badge badge--red report-badge"><span class="dot dot--red"></span>EXIT 1 · CONTRADICTED</span>
+          </div>
+
+          <div class="report-state report-state--evidence">
+            <div class="hero-panel__body">
+              <div class="hero-panel__code">
+                <div class="panel-label"><span>claims-matrix.md · example rows</span><span>code wins</span></div>
+                <div class="req-list">
+                  <div class="req"><code class="req__id">C-001</code><span><strong>Contradicted</strong> · <code>src/webhooks.ts</code><br>README says every webhook payload is signed; the handler parses JSON first</span><span class="badge badge--red">critical</span></div>
+                  <div class="req"><code class="req__id">C-002</code><span>OK · <code>skills/documentation-manager/scripts/audit-claims.sh</code><br>Gate fails only on a critical Contradicted row</span><span class="badge badge--green">normal</span></div>
+                  <div class="req"><code class="req__id">C-003</code><span>Missing · <code>docs/rate-limit.md</code><br>No code evidence for the documented limit</span><span class="badge badge--amber">normal</span></div>
+                </div>
+                <div class="report-line report-line--bad">✕ One critical contradiction is enough: audit-claims.sh exits 1.</div>
+              </div>
+              <div class="hero-panel__stream">
+                <div class="panel-label"><span>audit-claims.sh .</span><span>whole matrix</span></div>
+                <div class="score-row">
+                  <span class="score-value">1</span><span class="score-of">critical Contradicted</span>
+                  <span class="badge badge--red">FAIL</span>
+                </div>
+                <div class="verdict-lines">
+                  <div><span>Severity=critical + Contradicted</span><span class="fail">exit 1</span></div>
+                  <div><span>Normal Contradicted</span><strong>reported, not fatal</strong></div>
+                  <div><span>Missing matrix</span><strong>warn · exit 0</strong></div>
+                  <div><span>No Severity column</span><strong>all rows normal</strong></div>
+                </div>
+                <div class="report-ci"><span class="dot dot--blue"></span>CI parses the whole matrix — existing contradictions cannot hide.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="report-state report-state--dunks">
+            <div class="hero-panel__body hero-panel__body--single">
+              <div class="dunk">
+                <div class="dunk__head"><span class="badge badge--blue">--list-claims / --upsert-claims</span><span class="dunk__title">Parse and persist only the paths you changed.</span></div>
+                <p><code>@claim</code> comments in the git change set become matrix rows. New ids get safe defaults (<code>Unverifiable</code>, <code>normal</code>); existing ids update Action only — never Claim, Verdict, Severity or Anchor. Conflicting breadcrumbs → HITL, not date-wins.</p>
+              </div>
+              <div class="dunk">
+                <div class="dunk__head"><span class="badge badge--blue">--record-haken</span><span class="dunk__title">Note the cascade state. Never rewrite the verdict.</span></div>
+                <p>Parent and child breadcrumbs write <code>haken=hold</code> or <code>haken=for-review</code> with <code>parent=</code> and <code>evidence=&lt;path:line&gt;</code> to Action, or an existing Haken column — never into Verdict. Escalate or break goes to the captain.</p>
+              </div>
+              <div class="dunk">
+                <div class="dunk__head"><span class="badge badge--blue">--cascade-recommend</span><span class="dunk__title">List children already in the set.</span></div>
+                <p>When a parent is released in the set, list <code>for-review</code> recommends for children that name <code>parent=</code> in the same set. No repo-wide grep, no graph walker, no auto-assign. Malformed lines HITL; valid siblings stay visible.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-panel__foot"><span>diff-first reads</span><span>whole-matrix gate</span><span>no network</span></div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><span class="stat__value">12</span><span class="stat__label">core invariants in SKILL.md</span></div>
+          <div class="stat"><span class="stat__value">4</span><span class="stat__label">on-demand loops on audit-claims.sh</span></div>
+          <div class="stat"><span class="stat__value">5</span><span class="stat__label">claim verdicts in the matrix</span></div>
+          <div class="stat"><span class="stat__value">0</span><span class="stat__label">network calls in the local gate</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="why">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Why</span>
+          <div class="sec-head__row">
+            <h2>Code owns how. Docs own why.</h2>
+            <div class="sec-head__lead">
+              <p>Every repo already contains the truth about what it does. What it usually lacks is a durable story of <strong>what</strong>, <strong>why</strong> and <strong>what’s next</strong> — one that coding agents can trust without hallucinating endpoints that do not exist.</p>
+              <p>Documentation Manager keeps that story next to the code: one hub, plans with an owner and an archive, feature packs, and a claims matrix anchored to real paths. When the docs disagree with the code, the code wins.</p>
+            </div>
+          </div>
+        </div>
+        <div class="principles">
+          <div class="card principle">
+            <span class="eyebrow">Code wins</span>
+            <h3>No evidence, no claim.</h3>
+            <p>A structural claim needs an anchor. Failed claims become Contradicted or Missing — never greenwashed to OK, never fixed by inventing code to match the prose. Missing stays Missing.</p>
+          </div>
+          <div class="card principle">
+            <span class="eyebrow">Diff-first reads</span>
+            <h3>Read the change set, not the whole tree.</h3>
+            <p>Audits and reconciles default to the git change set. Valid-but-huge sets narrow to the docs universe with a recorded scope. The merge gate is the opposite: it parses the whole matrix every time.</p>
+          </div>
+          <div class="card principle">
+            <span class="eyebrow">Human is captain</span>
+            <h3>Propose. Never overwrite.</h3>
+            <p>The skill adopts the layout you already evolved and asks before a reshape. It reports stale narrative comments instead of editing them, recommends review instead of assigning it, and never auto-commits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="truth">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Truth check</span>
+          <div class="sec-head__row">
+            <h2>A truth score is advisory. The gate can say no.</h2>
+            <div class="sec-head__lead">
+              <p>Living claims are the structural layer on the audit matrix. Every row has an id, a source doc, an anchor path, a severity and a verdict: <code>OK</code>, <code>Partial</code>, <code>Missing</code>, <code>Contradicted</code> or <code>Unverifiable</code>.</p>
+              <p>The local script <code>audit-claims.sh</code> is the gate. It fails only when a row is <code>Verdict=Contradicted</code> and <code>Severity=critical</code>. No matrix means warn and skip; a matrix without a Severity column treats every row as normal.</p>
+            </div>
+          </div>
+        </div>
+        <div class="gate-proof">
+          <div class="card terminal">
+            <div class="terminal-bar"><span class="window-dots" aria-hidden="true"><span></span><span></span><span></span></span><span>audit-claims.sh</span><span class="badge badge--blue">air-gapped</span></div>
+            <pre tabindex="0" aria-label="Claims audit commands and trimmed output"><code>$ audit-claims.sh .
+audit-claims.sh: matrix=docs/audit/claims-matrix.md rows_scanned=10 critical_contradicted=0
+audit-claims.sh: PASS
+
+$ audit-claims.sh --list-claims --base main .
+src/checkout.ts:12	id=C-011	parent=C-012	plane=P1	status=changed
+
+$ audit-claims.sh --cascade-recommend --base main .
+cascade	recommend	parent=C-012	child=C-011	src/checkout.ts:12	for-review
+<span class="err"># malformed @claim lines → HITL on stderr, exit 1</span></code></pre>
+          </div>
+          <div class="card note-card">
+            <span class="eyebrow">What the gate guarantees</span>
+            <p><strong>Whole matrix, always.</strong> The merge gate parses every row. Change-set flags are agent helpers and never belong in CI.</p>
+            <p><strong>Fail only on critical contradiction.</strong> A normal Contradicted row is reported, not fatal. Severity defaults to normal when the column is absent.</p>
+            <p><strong>HITL over guessing.</strong> Malformed <code>@claim</code> lines exit 1 with stderr details. Read-only helpers still print valid siblings; write helpers write nothing.</p>
+            <p><strong>Two CI surfaces.</strong> Copy the GitHub Actions example or set a Vercel <code>buildCommand</code>. <code>ci-surface.sh detect</code> / <code>read</code> reports which surface passed. Skipped builds are absent, never pass.</p>
+            <p><strong>Air-gapped.</strong> No network calls. The gate is a local script plus its claims matrix.</p>
+          </div>
+        </div>
+        <p class="section-note">Wire format in <a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/living-claims.md">references/living-claims.md</a>. This package’s own matrix runs in <a href="https://github.com/pedroknigge/documentation-manager/blob/main/.github/workflows/docs-audit.yml">docs-audit.yml</a> on every push. The local gate needs bash 4+ (macOS: <code>brew install bash</code>).</p>
+      </div>
+    </section>
+
+    <section class="section" id="claims">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Living claims</span>
+          <div class="sec-head__row">
+            <h2>Claims bound to code. Breadcrumbs bound to the change set.</h2>
+            <div class="sec-head__lead">
+              <p>Rows live in <code>docs/audit/claims-matrix.md</code>. Optional one-line <code>@claim</code> comments mirror a row id next to the anchored code: <code>id</code>, optional <code>parent</code>, <code>plane</code> P3–P0 and <code>status</code> changed or adjusted.</p>
+              <p><code>audit-claims.sh</code> turns that wire into four on-demand loops. You run them; nothing watches the repo. <strong>Haken</strong> is a comment and a matrix note — not a database and not a daemon.</p>
+            </div>
+          </div>
+        </div>
+        <div class="cat-grid">
+          <div class="card cat-card">
+            <div class="cat-card__top"><span class="cat-card__num">01</span><span class="cat-card__weight">loop</span></div>
+            <h3>Parse</h3>
+            <p><code>--list-claims</code> reads <code>@claim</code> from the git change set only. Never a full-tree grep. Malformed lines HITL; valid siblings stay visible.</p>
+          </div>
+          <div class="card cat-card">
+            <div class="cat-card__top"><span class="cat-card__num">02</span><span class="cat-card__weight">loop</span></div>
+            <h3>Persist</h3>
+            <p><code>--upsert-claims</code> writes touched ids into the matrix. New id → <code>Unverifiable</code> + normal. Existing id → Action only. Conflicting breadcrumbs refuse overwrite.</p>
+          </div>
+          <div class="card cat-card">
+            <div class="cat-card__top"><span class="cat-card__num">03</span><span class="cat-card__weight">loop</span></div>
+            <h3>Record</h3>
+            <p><code>--record-haken</code> writes hold or for-review with <code>parent=</code> and <code>evidence=&lt;path:line&gt;</code> to Action or an existing Haken column — never into Verdict.</p>
+          </div>
+          <div class="card cat-card">
+            <div class="cat-card__top"><span class="cat-card__num">04</span><span class="cat-card__weight">loop</span></div>
+            <h3>Cascade-recommend</h3>
+            <p><code>--cascade-recommend</code> lists for-review for children already in the set when their parent was released there. No walker; children outside the set are not listed.</p>
+          </div>
+          <div class="card cat-card">
+            <div class="cat-card__top"><span class="cat-card__num">05</span><span class="cat-card__weight">report</span></div>
+            <h3>Provenance</h3>
+            <p><code>--group-by provenance</code> groups the set by explicit owner (frontmatter, steward, CODEOWNERS) and git first/last buckets: human, bot/agent, unknown. Never invents an owner.</p>
+          </div>
+        </div>
+        <p class="section-note">Wire example: <code>@claim id=C-011 parent=C-012 plane=P1 status=changed</code> · <code>--group-by provenance</code> is report-only, not a fifth loop. Full procedure in <a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/living-claims.md">living-claims.md</a>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="bridges">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Bridges</span>
+          <div class="sec-head__row">
+            <h2>One docs owner. Three companions with clear edges.</h2>
+            <div class="sec-head__lead">
+              <p>Documentation Manager owns the knowledge base. Adjacent tools stay adjacent — a bridge is a scoped proposal, never a merge and never a silent auto-run.</p>
+            </div>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="table-card__head"><span>Companion boundaries</span><span class="tag">one HITL propose · never auto-run</span></div>
+          <table class="bridge-table">
+            <thead><tr><th scope="col">Companion</th><th scope="col">What it owns</th><th scope="col">The bridge</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">ArkGate</th><td>Code architecture contract</td><td><span class="check">✓</span> Detect <code>ark.config.json</code>; after a gate, offer one scoped docs pass. Residual violations become claim debt. <a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/arkgate-bridge.md">arkgate-bridge.md</a></td></tr>
+              <tr><th scope="row">vibe-proof-auditor</th><td>Production-readiness audit</td><td><span class="check">✓</span> In plan mode on auditable code with weak architecture docs, ask once: fold findings into the plan? <a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/vibe-proof-bridge.md">vibe-proof-bridge.md</a></td></tr>
+              <tr><th scope="row">pstack</th><td>Design stack</td><td><span class="check">✓</span> Always applies the portable bake (subtract-before-add, falsifiable acceptance). If <code>/architect</code> or <code>/figure-it-out</code> is present, ask once to fold with checkpoint. <a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/pstack-bridge.md">pstack-bridge.md</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="section-note">No ArkGate, vibe-proof or pstack present → no-op. The skill still works standalone with any coding agent that loads <code>SKILL.md</code>.</p>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">How it works</span>
+          <div class="sec-head__row">
+            <h2>From intent to an honest knowledge base.</h2>
+            <div class="sec-head__lead">
+              <p>Before it writes a byte, the skill announces scope, mode, intent, maturity, out and slug. Then it reads the code first and proposes only what the task needs.</p>
+            </div>
+          </div>
+        </div>
+        <div class="flow" id="flow">
+          <div class="card flow-card">
+            <span class="eyebrow">01 · Announce</span>
+            <h3>Say what changes.</h3>
+            <p>Scope, mode, intent, maturity, Out and slug in one line — plus the non-writes you can veto. Ambiguous project work gets one question, not a questionnaire.</p>
+            <span class="badge badge--blue">Scope · Mode · Intent · Out · Slug</span>
+          </div>
+          <span class="flow-arrow" aria-hidden="true"></span>
+          <div class="card flow-card">
+            <span class="eyebrow">02 · Read code</span>
+            <h3>Stack-aware and diff-first.</h3>
+            <p>Polyglot detection and monorepo hub mapping. Audit reads default to the git change set; valid-but-huge sets announce <code>Audit-scope: docs-universe</code>.</p>
+            <span class="badge badge--blue">code first</span>
+          </div>
+          <span class="flow-arrow" aria-hidden="true"></span>
+          <div class="card flow-card">
+            <span class="eyebrow">03 · Write</span>
+            <h3>Propose what is asked.</h3>
+            <p><code>from-zero</code> builds the core set from code. <code>integrate</code> extends the existing layout. <code>plan</code> and <code>feature</code> write cold-agent-readable docs with non-goals and next actions.</p>
+            <span class="badge badge--blue">cold-agent readable</span>
+          </div>
+          <span class="flow-arrow" aria-hidden="true"></span>
+          <div class="card flow-card">
+            <span class="eyebrow">04 · Verify</span>
+            <h3>Persist claims and gate.</h3>
+            <p>Update the claims matrix, record Haken notes, then run the local gate. No auto-commit. Conflicts and unclear intent go to you.</p>
+            <span class="badge badge--green">audit-claims.sh exit 0</span>
+          </div>
+        </div>
+        <div class="human-grid">
+          <div class="card human-card human-card--agent">
+            <span class="eyebrow">What the skill guarantees</span>
+            <h3>The contract holds.</h3>
+            <ul>
+              <li>one hub: AGENTS.md; extend existing, never three competitors</li>
+              <li>code wins on conflict; no invented endpoints, tables or symbols</li>
+              <li>missing stays Missing; empty headings and TBD are Partial</li>
+              <li>no hardcoded counts: a count carries its remeasure command, or it is omitted</li>
+              <li>no auto-commit, no auto-push</li>
+            </ul>
+          </div>
+          <div class="card human-card human-card--human">
+            <span class="eyebrow">What it never does</span>
+            <h3>No silent rewrites.</h3>
+            <ul>
+              <li>silently rewrite an evolved layout</li>
+              <li>overwrite product vision, requirements or unrelated ADRs by default</li>
+              <li>edit narrative comments; it reports them for review</li>
+              <li>assign, notify or merge on your behalf</li>
+              <li>run vibe-proof or pstack silently on every plan</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="start">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">Start</span>
+          <div class="sec-head__row">
+            <h2>Install once. Then just ask.</h2>
+            <div class="sec-head__lead">
+              <p>The Skills CLI installs the skill and its runtime scripts. One command. The optional classic installer mirrors the same tree to extra agent homes and uninstalls cleanly.</p>
+            </div>
+          </div>
+        </div>
+        <div class="start-grid">
+          <ol class="steps">
+            <li><span class="step__num">01</span><div><h3>Install.</h3><p>Works with Claude Code, Grok Build, Codex, Cursor and any host that loads <code>SKILL.md</code>. <code>npx</code> and <code>install.sh</code> are order-safe.</p><div class="step-command">npx skills add pedroknigge/documentation-manager</div></div></li>
+            <li><span class="step__num">02</span><div><h3>Invoke.</h3><p>Run <code>/documentation-manager</code> in the repo, or just ask in plain language — English, Spanish or Portuguese prompts work.</p><div class="step-command">/documentation-manager</div></div></li>
+            <li><span class="step__num">03</span><div><h3>Audit or write.</h3><p>Ask for an audit, a plan, a feature pack or a sync. Before writing it announces Scope · Mode · Intent · Maturity · Out · Slug.</p><div class="step-command">Use /documentation-manager to audit docs vs code (diff-first)</div></div></li>
+            <li><span class="step__num">04</span><div><h3>Gate.</h3><p>The GitHub Actions example and opt-in Vercel <code>buildCommand</code> both fail merge or deploy on critical Contradicted.</p><div class="step-command">bash skills/documentation-manager/scripts/audit-claims.sh .</div></div></li>
+          </ol>
+          <div class="card code-card">
+            <div class="card-bar"><span class="card-bar__dot"></span><span class="card-bar__title">Install · validate · gate</span><span class="tag">v2.6.2</span></div>
+            <pre tabindex="0" aria-label="Install and validate commands"><code># install for all agents the Skills CLI finds
+npx skills add pedroknigge/documentation-manager
+
+# or global
+npx skills add pedroknigge/documentation-manager -g -y
+
+# classic installer (extra agent homes / uninstall)
+curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
+
+# validate the package from source
+./scripts/validate-skill.sh
+./scripts/test-skill-hardening.sh
+./scripts/install-smoke.sh
+
+# whole-matrix gate used by CI
+bash skills/documentation-manager/scripts/audit-claims.sh .</code></pre>
+            <p class="card-note">No auto-commit. No auto-push. You stay captain of git.</p>
+          </div>
+        </div>
+        <div class="outputs">
+          <div class="card output-card">
+            <span class="eyebrow">Writes · Hub</span>
+            <h3><code>AGENTS.md</code></h3>
+            <p>Single hub for humans and agents: surface coverage, package index, links to docs. Extends an existing hub; never three competing ones.</p>
+          </div>
+          <div class="card output-card">
+            <span class="eyebrow">Writes · Narrative</span>
+            <h3><code>docs/</code></h3>
+            <p>Product vision, requirements, architecture, roadmap and ADRs when justified. Plans under <code>docs/plans/&lt;github-login&gt;/&lt;slug&gt;/</code>; feature packs under <code>docs/features/&lt;slug&gt;/</code>.</p>
+          </div>
+          <div class="card output-card">
+            <span class="eyebrow">Writes · Truth</span>
+            <h3><code>docs/audit/claims-matrix.md</code></h3>
+            <p>Living claims with <code>anchor.path</code>, severity and verdicts. Optional one-line <code>@claim</code> breadcrumbs mirror ids next to code; <code>audit-claims.sh</code> parses and persists them.</p>
+          </div>
+        </div>
+        <p class="section-note">Monorepos keep the root hub as a map + package index; packages may have their own hub and docs. Sandboxes can mirror the tree under <code>test/</code> as non-SSOT until promoted.</p>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="eyebrow">FAQ</span>
+          <div class="sec-head__row">
+            <h2>Questions, answered.</h2>
+            <div class="sec-head__lead"><p>The limits and the guarantees, in one place.</p></div>
+          </div>
+        </div>
+        <div class="faq">
+          <div class="faq__list">
+            <details class="faq__item" name="faq" open><summary><span>What do I type?</span><span class="faq__sign" aria-hidden="true"></span></summary><p><code>/documentation-manager</code>, or phrases like “document this project”, “audit docs vs code”, “sync docs”, “new feature”, “nueva feature”, “living claims”, “go/no-go” or “production-harden”. First run announces scope, mode and intent; ambiguous project work gets one question.</p></details>
+            <details class="faq__item" name="faq"><summary><span>Is it an always-on daemon?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>No. Documentation Manager is an on-demand Agent Skill. Four loops on <code>audit-claims.sh</code> are real and you run them: parse, persist, record, cascade-recommend. Nothing watches the repo. Haken is a comment and a matrix note — not a database, not a daemon, not a graph walker.</p></details>
+            <details class="faq__item" name="faq"><summary><span>What is diff-first, and what does the CI gate parse?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Audit and reconcile <em>reads</em> default to the git change set: dirty tree vs HEAD, or <code>--base REF...HEAD</code>. The merge gate is different: it parses the whole claims matrix every time so existing critical contradictions cannot hide. Never pass <code>--list-changed</code>, <code>--list-claims</code>, <code>--upsert-claims</code>, <code>--record-haken</code> or <code>--cascade-recommend</code> to CI.</p></details>
+            <details class="faq__item" name="faq"><summary><span>When does the gate fail?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Only when at least one row is <code>Verdict=Contradicted</code> and <code>Severity=critical</code> → exit 1. Missing matrix → warn and exit 0. A matrix without a Severity column treats every row as normal. The truth score is advisory; the local script or CI gate is the enforcement.</p></details>
+            <details class="faq__item" name="faq"><summary><span>What is new in 2.6.2?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Read-only helpers keep valid siblings visible when the change set contains a malformed <code>@claim</code>. <code>--list-claims</code> and <code>--cascade-recommend</code> print valid rows or recommends, report each malformed line with HITL on stderr, and still exit 1. Write helpers refuse to write. Also added: the self-audited claims matrix, one prose contract manifest, and the GitHub Pages site.</p></details>
+            <details class="faq__item" name="faq"><summary><span>Does it edit my docs or code without asking?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>No auto-commit or auto-push. It adopts the layout you already evolved and never silently rewrites it. Default non-writes on plan and feature work: product vision, requirements and unrelated ADRs. Narrative comments are reported for review, never edited. It never invents code to satisfy a claim.</p></details>
+            <details class="faq__item" name="faq"><summary><span>Which stacks and languages does it know?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Generated content follows the repo’s dominant language; the skill body stays English. Stack detection is polyglot — Python, Go, Rust/Cargo, Node/TypeScript, Gradle and Maven roots (with a gap note when rooted at an unsupported manifest), plus monorepo hubs for workspaces and modules. A Cargo-primary repo is not mislabelled as Node.</p></details>
+            <details class="faq__item" name="faq"><summary><span>How do the bridges work?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>One HITL propose, never a silent auto-run. ArkGate detects <code>ark.config.json</code> and offers one scoped docs pass after a gate. vibe-proof-auditor is offered once in plan mode when code is auditable and architecture docs are weak. pstack always applies the portable bake and offers one checkpoint fold when the plugin is present. Boundaries stay separate; nothing is merged.</p></details>
+            <details class="faq__item" name="faq"><summary><span>What does the gate need?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Bash 4+ and its local claims matrix; no network, no telemetry. macOS ships bash 3.2, so install a newer bash and put it on PATH. Two CI surfaces are supported: the GitHub Actions example and an opt-in Vercel <code>buildCommand</code>. <code>ci-surface.sh detect</code> / <code>read</code> reports pass, fail, pending or absent — skipped, ignored or cancelled builds are absent, never pass.</p></details>
+            <details class="faq__item" name="faq"><summary><span>How do I update it?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Re-run the install command, or re-run <code>./install.sh</code> to refresh extra agent homes. Since the runtime CLI lives inside the skill tree, <code>npx</code> ships it; there is no wipe order between <code>npx</code> and <code>install.sh</code>. MIT licensed.</p></details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="install">
+      <div class="wrap">
+        <div class="cta-card">
+          <div class="cta-card__grid" aria-hidden="true"></div><div class="cta-card__glow" aria-hidden="true"></div>
+          <h2>Stop documenting for the archive.<br><span class="dim">Start documenting for the agents.</span></h2>
+          <p>Install Documentation Manager. Ask for an audit, a plan or a sync. Keep the claims that are true — and a gate that can say no.</p>
+          <div class="cta-card__actions">
+            <button class="btn btn--white btn--lg" type="button" data-copy="npx skills add pedroknigge/documentation-manager">
+              <span class="btn__cmd">Install the skill</span>
+              <span class="copy-label">Copy</span>
+            </button>
+            <a class="btn btn--outline btn--lg" href="https://github.com/pedroknigge/documentation-manager#readme">Read the docs <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="cta-card__meta">2.6.2 <span>·</span> MIT licensed <span>·</span> On-demand Agent Skill</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <a class="brand" href="#top" aria-label="Documentation Manager home">
+            <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+              <path d="M5.5 3.5h8.5l4.5 4.5v12.5h-13z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+              <path d="M14 3.5V8h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path>
+              <path d="M8.5 12h7M8.5 15.5h4.5" fill="none" stroke="#3291ff" stroke-width="1.7" stroke-linecap="round"></path>
+            </svg>
+            <span class="brand__name">Documentation Manager</span>
+          </a>
+          <p>Living knowledge for codebases. Code wins on conflict.</p>
+          <span class="status"><span class="dot dot--blue"></span>2.6.2</span>
+        </div>
+        <div class="footer__cols">
+          <div><p class="footer__title">Product</p><a href="#why">Why</a><a href="#truth">Truth check</a><a href="#claims">Living claims</a><a href="#bridges">Bridges</a></div>
+          <div><p class="footer__title">Docs</p><a href="https://github.com/pedroknigge/documentation-manager/blob/main/README.md">README</a><a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/SKILL.md">SKILL.md</a><a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/living-claims.md">Living claims</a><a href="https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/modes.md">Modes</a></div>
+          <div><p class="footer__title">Project</p><a href="https://github.com/pedroknigge/documentation-manager">GitHub</a><a href="https://github.com/pedroknigge/documentation-manager/releases">Releases</a><a href="https://github.com/pedroknigge/documentation-manager/issues">Issues</a><a href="https://github.com/pedroknigge/documentation-manager/blob/main/LICENSE">License</a></div>
+          <div><p class="footer__title">More</p><a href="#start">Start</a><a href="#faq">FAQ</a><a href="llms.txt">For AI agents</a><a href="https://github.com/pedroknigge/documentation-manager/blob/main/CHANGELOG.md">Changelog</a></div>
+        </div>
+      </div>
+      <div class="footer__bottom"><span>© 2026 Pedro Knigge. MIT licensed.</span><span class="footer__bottom-right"><span class="mono-muted">Code wins.</span><a href="#top">Back to top <span aria-hidden="true">↑</span></a></span></div>
+    </div>
+  </footer>
+
+  <div class="sr-only" id="copy-status" aria-live="polite"></div>
+  <script src="assets/main.js" defer></script>
+</body>
+</html>

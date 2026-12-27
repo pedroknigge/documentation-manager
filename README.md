@@ -3,12 +3,12 @@
 ### Living knowledge for codebases — so agents and humans stop guessing.
 
 <p align="center">
-  <strong>v2.6.1</strong> · <a href="https://agentskills.io">Agent Skill</a> · MIT
+  <strong>v2.6.2</strong> · <a href="https://agentskills.io">Agent Skill</a> · MIT
 </p>
 
 <p align="center">
   <a href="#install"><img src="https://img.shields.io/badge/install-npx%20skills-111827?style=for-the-badge" alt="Install" /></a>
-  <a href="./skills/documentation-manager/SKILL.md"><img src="https://img.shields.io/badge/skill-2.6.1-0ea5e9?style=for-the-badge" alt="Skill version" /></a>
+  <a href="./skills/documentation-manager/SKILL.md"><img src="https://img.shields.io/badge/skill-2.6.2-0ea5e9?style=for-the-badge" alt="Skill version" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=for-the-badge" alt="License" /></a>
 </p>
 
@@ -183,7 +183,7 @@ This is the **skill package**, not a product app that consumes the skill. Behavi
 ./scripts/install-smoke.sh
 ```
 
-Publishing → [PUBLISH.md](./PUBLISH.md) · Behavior → [SKILL.md](./skills/documentation-manager/SKILL.md)
+Publishing → [PUBLISH.md](./PUBLISH.md) · Behavior → [SKILL.md](./skills/documentation-manager/SKILL.md) · Site → <https://pedroknigge.github.io/documentation-manager/> (`site/`, published by `.github/workflows/pages.yml`)
 
 > **Code owns *how* and whether a claim is true. Docs own *what*, *why*, and *what’s next* — and never override the code.**
 

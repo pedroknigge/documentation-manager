@@ -65,6 +65,7 @@ Version must match across:
 - `README.md` badge + `vX.Y.Z` heading
 - `AGENTS.md` status line
 - `CHANGELOG.md` section for that version
+- `site/index.html` + `site/llms.txt` → version shown (tested by `python3 -m unittest tests.test_site`; refresh `site/assets/og.png` when the hero changes)
 
 ### Cutting a release
 
@@ -75,7 +76,7 @@ git tag -a vX.Y.Z -m "documentation-manager skill vX.Y.Z — <one-line narrative
 git push origin main --tags   # only when you intend to publish
 ```
 
-Past cuts (2.0.0 … 2.6.0) are already tagged: `git tag -l 'v*'`. What changed in each is in [CHANGELOG.md](CHANGELOG.md) and [docs/roadmap.md](docs/roadmap.md). Do not re-tag or rewrite history.
+Past cuts (2.0.0 … 2.6.1) are already tagged: `git tag -l 'v*'`. What changed in each is in [CHANGELOG.md](CHANGELOG.md) and [docs/roadmap.md](docs/roadmap.md). Do not re-tag or rewrite history.
 
 Users upgrade with one command — the runtime CLI ships **inside** the skill tree, so `npx` carries it (no wipe order; `./install.sh` is order-safe and only mirrors to extra agent homes):
 

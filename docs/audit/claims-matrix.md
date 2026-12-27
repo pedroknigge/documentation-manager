@@ -5,7 +5,7 @@
 > Procedure: [living-claims.md](../../skills/documentation-manager/references/living-claims.md) · template: [audit-template.md](../../skills/documentation-manager/references/audit-template.md)  
 > **Gate:** `skills/documentation-manager/scripts/audit-claims.sh .` — fail on any **critical + Contradicted**.
 
-**Date:** 2026-12-06  
+**Date:** 2026-12-27  
 **Scope:** project  
 **Audit-scope:** full-tree (package surface; small and stable)  
 **Intent:** audit  
@@ -34,7 +34,7 @@
 
 | ID | Claim (quote or paraphrase) | Source doc | Code evidence | Anchor path | Anchor symbol | Anchor hash | Severity | Verdict | Action |
 |----|----------------------------|------------|---------------|-------------|---------------|-------------|----------|---------|--------|
-| C-001 | The package version is 2.6.1 and the four canonical files agree: `SKILL.md` metadata, README badge, AGENTS status, CHANGELOG section. | [SKILL.md](../../skills/documentation-manager/SKILL.md) | `metadata.version`, README `v2.6.1`, AGENTS `skill version **2.6.1**`, `## [2.6.1]` | `anchor.path=skills/documentation-manager/SKILL.md` | `metadata.version` | — | critical | OK | keep; `validate-skill.sh` checks it |
+| C-001 | The package version is 2.6.2 and the four canonical files agree: `SKILL.md` metadata, README badge, AGENTS status, CHANGELOG section. | [SKILL.md](../../skills/documentation-manager/SKILL.md) | `metadata.version`, README `v2.6.2`, AGENTS `skill version **2.6.2**`, `## [2.6.2]` | `anchor.path=skills/documentation-manager/SKILL.md` | `metadata.version` | — | critical | OK | keep; `validate-skill.sh` checks it |
 | C-002 | The runtime CLI ships inside the skill tree: `audit-claims.sh`, `ci-surface.sh`, `detect-stack.sh`, `detect-packages.sh`, `survey-docs.sh`, `generate-docs-dashboard.sh`. | [install.sh](../../install.sh) | `install_skill_tree()` mirrors `skills/documentation-manager/` | `anchor.path=skills/documentation-manager/scripts/audit-claims.sh` | — | — | critical | OK | keep |
 | C-003 | The classic installer mirrors the whole skill tree and is order-safe with `npx`; it has no per-file copy list and no wipe step. | [install.sh](../../install.sh) | `rsync -a --delete "${src}/" "$dest/"`; header lines 9–17 | `anchor.path=install.sh` | `install_skill_tree` | — | critical | OK | keep |
 | C-004 | The release gate runs validation and the install smoke test on every push and pull request. | [release-gate.yml](../../.github/workflows/release-gate.yml) | steps: `validate-skill.sh`, `install-smoke.sh` | `anchor.path=.github/workflows/release-gate.yml` | — | — | critical | OK | keep |

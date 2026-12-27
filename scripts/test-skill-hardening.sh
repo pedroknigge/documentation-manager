@@ -662,13 +662,15 @@ printf '%s\n' '// @claim id=C-002 plane=P2 status=adjusted' > "$BCGIT/src/new.ts
 new_out="$(bash "$AUDIT" --list-claims "$BCGIT" 2>/dev/null || true)"
 echo "$new_out" | grep -F -q "src/new.ts" \
   || fail "--list-claims must list untracked new.ts, got: $new_out"
-# malformed → exit 1 + HITL stderr; never invent
+# malformed → exit 1 + HITL stderr; never invent; valid siblings still printed
 BCBAD="$(mktemp -d)"
 setup_bc_git "$BCBAD"
 printf '\n' >> "$BCBAD/src/malformed.ts"
+printf '\n' >> "$BCBAD/src/ok.ts"
 bad_err="$(mktemp)"
+bad_out="$(mktemp)"
 bad_rc=0
-bash "$AUDIT" --list-claims "$BCBAD" >/dev/null 2>"$bad_err" || bad_rc=$?
+bash "$AUDIT" --list-claims "$BCBAD" >"$bad_out" 2>"$bad_err" || bad_rc=$?
 [[ "$bad_rc" -eq 1 ]] || fail "--list-claims malformed must exit 1, got $bad_rc"
 grep -F -q "HITL" "$bad_err" || fail "--list-claims malformed must HITL on stderr, got: $(cat "$bad_err")"
 grep -F -q "missing required field plane" "$bad_err" \
@@ -679,6 +681,10 @@ grep -F -q "two parent= keys" "$bad_err" \
   || fail "--list-claims must HITL two parent=, got: $(cat "$bad_err")"
 grep -F -q "invalid plane=P4" "$bad_err" \
   || fail "--list-claims must HITL invalid plane, got: $(cat "$bad_err")"
+grep -E -q '^src/ok\.ts:[0-9]+[[:space:]]+id=C-001[[:space:]]+parent=C-002[[:space:]]+plane=P1[[:space:]]+status=changed$' "$bad_out" \
+  || fail "--list-claims malformed must still print valid siblings, got: $(cat "$bad_out")"
+grep -F -q "src/malformed.ts" "$bad_out" \
+  && fail "--list-claims malformed must not print malformed rows as parsed, got: $(cat "$bad_out")"
 # unknown id: print the breadcrumb; note missing matrix id; exit 0
 BCUNK="$(mktemp -d)"
 setup_bc_git "$BCUNK"
@@ -1029,13 +1035,22 @@ printf '\n' >> "$BCHLD/src/ok.py"
 hld_out="$(bash "$AUDIT" --cascade-recommend "$BCHLD" 2>/dev/null || true)"
 echo "$hld_out" | grep -F "for-review" \
   && fail "--cascade-recommend must not for-review when parent is adjusted, got: $hld_out"
-# malformed → HITL, no invent
+# malformed → HITL, no invent; valid siblings still recommended
 BCMCR="$(mktemp -d)"
 setup_bc_git "$BCMCR"
 printf '\n' >> "$BCMCR/src/malformed.ts"
+printf '\n' >> "$BCMCR/src/haken-child.ts"
+printf '\n' >> "$BCMCR/src/haken-released.ts"
 mcr_rc=0
-bash "$AUDIT" --cascade-recommend "$BCMCR" >/dev/null 2>/dev/null || mcr_rc=$?
+mcr_err="$(mktemp)"
+mcr_out="$(mktemp)"
+bash "$AUDIT" --cascade-recommend "$BCMCR" >"$mcr_out" 2>"$mcr_err" || mcr_rc=$?
 [[ "$mcr_rc" -eq 1 ]] || fail "--cascade-recommend malformed must exit 1, got $mcr_rc"
+grep -F -q "HITL" "$mcr_err" || fail "--cascade-recommend malformed must HITL on stderr, got: $(cat "$mcr_err")"
+grep -F -q "cascade" "$mcr_out" && grep -F -q "parent=C-012" "$mcr_out" && grep -F -q "child=C-011" "$mcr_out" \
+  || fail "--cascade-recommend malformed must still print valid siblings, got: $(cat "$mcr_out")"
+grep -F -q "malformed.ts" "$mcr_out" \
+  && fail "--cascade-recommend malformed must not emit malformed rows as parsed, got: $(cat "$mcr_out")"
 # conflicting breadcrumbs / newer mtime must not date-win
 BCCRC="$(mktemp -d)"
 setup_bc_git "$BCCRC"

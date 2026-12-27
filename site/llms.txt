@@ -1,0 +1,133 @@
+# Documentation Manager
+
+> Documentation Manager is an Agent Skill that builds and keeps a living knowledge base next to your code. One hub (`AGENTS.md`), code-anchored living claims and a local CI gate. Code is the source of truth for how and for whether a claim is true; docs capture what, why, decisions and plans, and never override code.
+
+Version: 2.6.2. License: MIT. Runtime: Agent Skill (`SKILL.md`) plus air-gapped bash scripts. Works with Claude Code, Grok Build, Codex, Cursor and any host that loads SKILL.md skills. On demand — not an always-on daemon.
+
+## When to use it
+
+- Bootstrap, complete, update or audit project documentation.
+- Audit docs vs code, sync docs after a change, or write a new feature plan / feature pack.
+- Add living claims, a claims matrix or docs CI; go/no-go Gate A/B; production-harden; team ownership docs; knowledge dashboard.
+- Trigger phrases: "document this project", "bootstrap docs", "sync docs", "audit docs", "docs vs code", "from zero", "new feature", "nueva feature", "promové el plan", "living claims", "go/no-go", "production-harden", `/documentation-manager`.
+
+Do not use it for pure code with no doc intent, throwaway notes outside the repo, or silent overwrites of a productive docs SSOT without intent from-zero or an explicit user order.
+
+## Install
+
+```
+npx skills add pedroknigge/documentation-manager
+```
+
+Global (all agents on this machine):
+
+```
+npx skills add pedroknigge/documentation-manager -g -y
+```
+
+Classic installer (extra agent homes / uninstall; order-safe with npx):
+
+```
+curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
+```
+
+## Core invariants (12)
+
+1. One hub: prefer AGENTS.md; extend an existing hub, never three competing hubs.
+2. Code wins on conflict; failed structural claims become Contradicted or Missing; never invent code to match docs.
+3. Intent first on project-level work: integrate, audit or from-zero, plus the production-harden overlay.
+4. Integrate-first: adopt an evolved layout; never silently rewrite it.
+5. Default non-writes on plan/feature: project product-vision, requirements, existing ADRs, unrelated feature packs.
+6. Audit reads are diff-first: git change set only, never a full-tree read unless the user opts in.
+7. Missing stays Missing; no greenwash; no hardcoded counts without a remeasure command.
+8. Cold-agent readable: intent, success criteria, non-goals and next actions from the file alone.
+9. One authority per topic; prefer Superseded by notes; no living contradictions; date never auto-wins.
+10. Human is captain; recommend review, never auto-assign, notify or merge; report narrative comments, never auto-edit; no auto-commit or auto-push.
+11. Opt-in bridges and reports never silently auto-run; one HITL propose.
+12. Write generated content in the user's language; skill body stays English.
+
+## Modes
+
+- Project intents: integrate, audit, from-zero (+ production-harden DoD overlay).
+- Lifecycle modes: bootstrap, adopt, audit, plan, feature, sync, roadmap.
+- Named feature autopilot: plan -> `docs/plans/<github-login>/<slug>/`; feature -> `docs/features/<slug>/`; promote when code lands.
+- Plans layout: new plans under `docs/plans/<github-login>/<slug>/`; finished plans move to `_archive/<slug>/`.
+- Bridges: ArkGate (post-gate scoped docs pass), vibe-proof-auditor (plan-mode HITL propose), pstack (always-on portable bake + HITL fold).
+
+## Living claims and the local gate
+
+Rows live in `docs/audit/claims-matrix.md`. A row has id, claim, source doc, optional `anchor.path` / `anchor.symbol`, severity `critical|normal`, and verdict `OK|Partial|Missing|Contradicted|Unverifiable`.
+
+The local gate:
+
+```
+bash skills/documentation-manager/scripts/audit-claims.sh .
+```
+
+- Fails (exit 1) only on a row with `Verdict=Contradicted` and `Severity=critical`.
+- Missing matrix -> warn, exit 0. No Severity column -> all rows normal.
+- Air-gapped: no network. Needs bash 4+.
+- Merge gate parses the whole matrix. Never pass change-set flags to CI.
+
+Change-set helpers (agent reads / write-back; not the CI gate):
+
+```
+./scripts/audit-claims.sh --list-changed [--base REF] [PROJECT_ROOT]
+./scripts/audit-claims.sh --list-claims [--base REF] [--matrix PATH] [PROJECT_ROOT]
+./scripts/audit-claims.sh --upsert-claims [--base REF] [--matrix PATH] [PROJECT_ROOT]
+./scripts/audit-claims.sh --record-haken [--base REF] [--matrix PATH] [PROJECT_ROOT]
+./scripts/audit-claims.sh --cascade-recommend [--base REF] [PROJECT_ROOT]
+./scripts/audit-claims.sh --group-by provenance [--base REF] [--matrix PATH] [PROJECT_ROOT]
+```
+
+Four on-demand loops:
+
+1. Parse: `--list-claims` reads `@claim` breadcrumbs in the git change set only (never a full-tree grep).
+2. Persist: `--upsert-claims` writes touched ids into the claims matrix (new id -> Unverifiable + normal; existing id -> Action only; conflicting breadcrumbs -> HITL refuse).
+3. Record: `--record-haken` writes hold / for-review with parent and evidence to Action or an existing Haken column; never into Verdict.
+4. Cascade-recommend: `--cascade-recommend` lists for-review for children already in the set when their parent was released there.
+
+`--group-by provenance` is an opt-in report, not a fifth loop: explicit owner first (frontmatter owner, steward, CODEOWNERS), then git first/last buckets human / bot/agent / unknown. Never invents an owner.
+
+`@claim` wire format (one line, lowercase keys):
+
+```
+@claim id=<claim-id> [parent=<claim-id>] plane=<P3|P2|P1|P0> status=<changed|adjusted>
+```
+
+Malformed line -> HITL on stderr and exit 1; never invents fields. Read-only helpers (`--list-claims`, `--cascade-recommend`) still print valid siblings/recommends before that exit. Write helpers (`--upsert-claims`, `--record-haken`) refuse to write on malformed input.
+
+Haken is a comment plus a matrix Action note — not a database and not a daemon. No cascade engine, no repo-wide child grep.
+
+## CI surfaces
+
+- GitHub Actions example: `.github/workflows/docs-audit.yml` (whole-matrix gate).
+- Opt-in Vercel `buildCommand`: fails deploy on critical Contradicted.
+- `ci-surface.sh detect` / `read` reports pass, fail, pending or absent. Skipped, ignored or cancelled builds are absent, never pass.
+
+## Package layout
+
+```
+project-root/
+├── AGENTS.md
+└── docs/
+    ├── product-vision.md · requirements.md · architecture.md · roadmap.md
+    ├── audit/claims-matrix.md
+    ├── plans/<github-login>/<slug>/README.md
+    ├── features/<slug>/README.md
+    ├── team/OWNERS.md · team/approval-notes.md
+    ├── ops/go-nogo.md
+    └── decisions/ (ADRs)
+```
+
+## Main repository files
+
+- [README](https://github.com/pedroknigge/documentation-manager/blob/main/README.md)
+- [SKILL.md](https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/SKILL.md)
+- [Living claims](https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/living-claims.md)
+- [Modes](https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/modes.md)
+- [Audit template](https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/audit-template.md)
+- [Quality checklist](https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/quality-checklist.md)
+- [Vercel CI surface](https://github.com/pedroknigge/documentation-manager/blob/main/skills/documentation-manager/references/vercel-ci.md)
+- [Changelog](https://github.com/pedroknigge/documentation-manager/blob/main/CHANGELOG.md)
+- [Claims matrix (package self-audit)](https://github.com/pedroknigge/documentation-manager/blob/main/docs/audit/claims-matrix.md)

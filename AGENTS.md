@@ -1,6 +1,6 @@
 # AGENTS.md — documentation-manager (skill package)
 
-**Status:** skill development repo · last updated 2026-12-06 · skill version **2.6.1**
+**Status:** skill development repo · last updated 2026-12-27 · skill version **2.6.2**
 
 ## What this folder is
 
@@ -26,6 +26,9 @@ documentation-manager/          ← this git root (skill development)
 │   ├── roadmap.md
 │   └── plans/<slug>/          # historical (this repo); new writes: plans/<github-login>/<slug>/
 ├── scripts/                    ← validate / smoke
+├── site/                       ← GitHub Pages landing page + llms.txt
+├── tests/test_site.py          ← site version / link / fact checks
+├── .github/workflows/          ← docs-audit.yml, release-gate.yml, pages.yml
 └── skills/documentation-manager/
     ├── SKILL.md                ← skill entry (source of truth for behavior)
     └── references/             ← templates + mode procedures

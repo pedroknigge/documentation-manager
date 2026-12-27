@@ -123,9 +123,11 @@ HITL — do not full-tree). Does not change the matrix gate.
 full-tree grep). Stdout: one line per valid breadcrumb
   <path>:<line>  id=<id>  parent=<id|->  plane=<P3|P2|P1|P0>  status=<changed|adjusted>
 parent=- when the comment omits parent=. Malformed line → HITL on stderr and
-exit 1; never invents id/parent/plane/status. If a matrix is present, ids in
-comments that are missing from the matrix are noted on stderr (read-only; exit
-0 unless a line is malformed). Not the CI gate.
+exit 1; never invents id/parent/plane/status. Valid siblings in the same set
+are still printed before that exit (read-only; malformed lines never hide
+valid ones). If a matrix is present, ids in comments that are missing from
+the matrix are noted on stderr (read-only; exit 0 unless a line is malformed).
+Not the CI gate.
 
 --upsert-claims reuses the --list-claims parse (same change set; never a
 full-tree grep; never invents ids). Writes/updates rows for touched id=
@@ -156,9 +158,11 @@ already in that set that name parent=<that id>. Stdout: one machine line
 plus the §6.9 block (audience=agent; trigger=cascade; class=for-review;
 evidence pointers). Does not write the matrix (--record-haken does that).
 Children not in the set are not listed (no repo-wide parent= grep; captain
-may expand — documented gap, not fake completeness). Conflicting
-breadcrumbs → HITL, refuse invent (captain decides supersede; not
-date-wins). Not the CI gate.
+may expand — documented gap, not fake completeness). Valid recommends in the
+set are still printed when a malformed @claim is present; malformed lines →
+HITL on stderr and exit 1 (read-only: never hide valid siblings; write
+helpers refuse to write). Conflicting breadcrumbs → HITL, refuse invent
+(captain decides supersede; not date-wins). Not the CI gate.
 
 --group-by provenance is an opt-in report on the same change set (never a
 full-tree walk; never a write). TO-BE owner (order parameter, first hit):
@@ -359,14 +363,19 @@ list_matrix_ids() {
   ' "$matrix"
 }
 
-# Parse @claim breadcrumbs in the §6.0 change set into PARSED. Exits 1 on
-# malformed fields (HITL). $1 is appended to the HITL line (e.g.
-# "; matrix not written"). Never greps the full tree; never invents fields.
+# Parse @claim breadcrumbs in the §6.0 change set into PARSED. Malformed
+# fields → HITL on stderr. Default (soft=0): exit 1 before any write (never
+# invent). soft=1 (read-only --cascade-recommend): keep valid siblings in
+# PARSED, set PARSE_FAILS, and let the caller print them before exiting 1.
+# $1 is appended to the HITL line (e.g. "; matrix not written"). Never greps
+# the full tree; never invents fields.
 parse_touched_claims() {
   local suffix="${1:-}"
+  local soft="${2:-0}"
   local parse_in kind path lineno a b c d
   local fails=0
   PARSED=""
+  PARSE_FAILS=0
   parse_in="$(collect_change_set_hits)" || exit $?
   if [[ -n "$parse_in" ]]; then
     while IFS=$'\t' read -r kind path lineno a b c d; do
@@ -381,7 +390,10 @@ parse_touched_claims() {
   fi
   if [[ "$fails" -gt 0 ]]; then
     echo "$SCRIPT_NAME: HITL ($fails malformed @claim; do not invent fields${suffix})" >&2
-    exit 1
+    PARSE_FAILS="$fails"
+    if [[ "$soft" != "1" ]]; then
+      exit 1
+    fi
   fi
 }
 
@@ -910,8 +922,11 @@ EOF
 fi
 
 if [[ "$CASCADE_RECOMMEND" -eq 1 ]]; then
-  parse_touched_claims ""
-  [[ -z "$PARSED" ]] && exit 0
+  parse_touched_claims "" 1
+  if [[ -z "$PARSED" ]]; then
+    [[ "$PARSE_FAILS" -gt 0 ]] && exit 1
+    exit 0
+  fi
 
   index_touched_claims
 
@@ -963,6 +978,7 @@ if [[ "$CASCADE_RECOMMEND" -eq 1 ]]; then
     echo "$SCRIPT_NAME: HITL ($HITL_REFUSE id(s) not recommended; captain decides; do not invent)" >&2
     exit 1
   fi
+  [[ "$PARSE_FAILS" -gt 0 ]] && exit 1
   exit 0
 fi
 

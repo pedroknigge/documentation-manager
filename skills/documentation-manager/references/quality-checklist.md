@@ -78,7 +78,7 @@ Run before reporting done.
 - [ ] Wire matches [living-claims.md](living-claims.md) / [ADR-0001](../../../docs/adr/0001-living-claims-wire-format.md) — matrix-first, no parallel wiki
 - [ ] Verdict enum unchanged; omitted severity treated as `normal`
 - [ ] Truth score described as **advisory**; **CI / `audit-claims.sh`** is the gate for critical Contradicted (whole matrix; agent reads stay **diff-first**)
-- [ ] Breadcrumbs: `audit-claims.sh --list-claims` on the §6.0 set; HITL if malformed; do not invent ids; persist with `--upsert-claims`; record §6.7 with `--record-haken` (Action / existing Haken column; never Verdict); list §6.9 for-review with `--cascade-recommend` (set + visible `parent=` only); opt-in `--group-by provenance` is report-only (not the gate)
+- [ ] Breadcrumbs: `audit-claims.sh --list-claims` on the §6.0 set; HITL if malformed (read-only helpers still print valid siblings; writes refuse); do not invent ids; persist with `--upsert-claims`; record §6.7 with `--record-haken` (Action / existing Haken column; never Verdict); list §6.9 for-review with `--cascade-recommend` (set + visible `parent=` only); opt-in `--group-by provenance` is report-only (not the gate)
 - [ ] Domain invariants encoded as `@claim` + matrix rows ([living-claims.md](living-claims.md#domain-invariants-dual-plane-cookbook)); same dual-plane who-wins — no second regime; no greenwash OK
 - [ ] Did not invent code to satisfy a claim; did not auto-commit
 - [ ] No SaaS/control-plane invented for the core gate (local/air-gapped)

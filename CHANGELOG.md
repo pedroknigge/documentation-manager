@@ -6,6 +6,12 @@ Format: keep entries scannable. Versions follow semver for the skill package (`S
 
 ## [Unreleased]
 
+## [2.6.2] — 2026-12-27
+
+### Fixed (read-only malformed @claim reporting)
+
+- **`--list-claims` and `--cascade-recommend` keep valid siblings visible when a malformed `@claim` is in the change set.** Both still report each malformed line (HITL stderr) and exit 1; `--cascade-recommend` no longer exits before printing valid for-review rows. Write helpers (`--upsert-claims`, `--record-haken`) still refuse to write on malformed input. Closes #41 Finding B; docs now state this contract explicitly.
+
 ## [2.6.1] — 2026-12-06
 
 ### Changed (truth gate + one contract manifest)
