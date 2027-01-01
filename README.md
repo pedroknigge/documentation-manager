@@ -3,12 +3,12 @@
 ### Living knowledge for codebases — so agents and humans stop guessing.
 
 <p align="center">
-  <strong>v2.6.3</strong> · <a href="https://agentskills.io">Agent Skill</a> · MIT
+  <strong>v2.6.4</strong> · <a href="https://agentskills.io">Agent Skill</a> · MIT
 </p>
 
 <p align="center">
   <a href="#install"><img src="https://img.shields.io/badge/install-npx%20skills-111827?style=for-the-badge" alt="Install" /></a>
-  <a href="./skills/documentation-manager/SKILL.md"><img src="https://img.shields.io/badge/skill-2.6.3-0ea5e9?style=for-the-badge" alt="Skill version" /></a>
+  <a href="./skills/documentation-manager/SKILL.md"><img src="https://img.shields.io/badge/skill-2.6.4-0ea5e9?style=for-the-badge" alt="Skill version" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=for-the-badge" alt="License" /></a>
 </p>
 
@@ -56,19 +56,48 @@ Still not a motor: walking the whole repo for children · a background enslaveme
 
 Whole project. Single module. Or a full rewrite in a sandbox — **without** torching the docs that already work.
 
-Works with **Claude Code**, **Grok Build**, **Codex**, **Cursor**, and any host that loads `SKILL.md` skills.
+Works with **Claude Code**, **Grok Build**, **Codex**, **Cursor**, **fx**, and any host that loads `SKILL.md` skills. On fx, invoke with `$documentation-manager`.
 
 ---
 
 ## Install
 
+Paste this prompt into your coding agent first:
+
+```text
+Install the documentation-manager Agent Skill from https://github.com/pedroknigge/documentation-manager.
+
+1. Prefer: npx skills add pedroknigge/documentation-manager -g -y
+   For fx you may pass -a fx. npx and install.sh both write ~/.agents/skills, which fx reads.
+2. If npx is unavailable: curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
+3. Confirm SKILL.md exists at ~/.agents/skills/documentation-manager/SKILL.md
+4. Do not also copy the same skill into ~/.fx/skills. Duplicate names make $documentation-manager load neither skill.
+5. Invoke: $documentation-manager on fx; /documentation-manager on Claude Code, Grok Build, Codex, and Cursor.
+6. fx reads AGENTS.md (global ~/.fx/AGENTS.md) and does not load a standalone CLAUDE.md.
+7. Do not auto-commit or auto-push.
+```
+
+Then run the command for your platform.
+
 **One command. Everything included** — since v2.6.0 the runtime CLI (`audit-claims.sh`, `ci-surface.sh`, `detect-stack.sh` and friends) lives **inside** the skill tree, so `npx` ships it. No wipe order to remember.
+
+**macOS and Linux (Skills CLI)**
 
 ```bash
 npx skills add pedroknigge/documentation-manager
 ```
 
-Optional: the classic installer mirrors the same tree to extra agent homes (`~/.gemini/skills/`, plus `~/.gemini/config/skills/` and `~/.gemini/antigravity/skills/` when present, `~/.grok/skills/`, Codex pointer) and uninstalls cleanly. It is order-safe with npx.
+**fx (Vercel, stable 0.0.21)** — macOS and Linux. fx reads `~/.agents/skills` and project `.agents/skills`. It does not read `~/.claude/skills` or other legacy host folders.
+
+```bash
+npx skills add pedroknigge/documentation-manager -g -y -a fx
+# or the classic installer (always writes ~/.agents/skills):
+curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
+```
+
+Invoke with `$documentation-manager`. Confirm with `fx doctor skills`.
+
+Optional: the classic installer mirrors the same tree to extra agent homes (`~/.gemini/skills/`, plus `~/.gemini/config/skills/` and `~/.gemini/antigravity/skills/` when present, `~/.grok/skills/`, Codex pointer) and uninstalls cleanly. It is order-safe with npx. When `~/.fx` exists or `fx` is on PATH, the installer reports that fx will load the `~/.agents/skills` copy.
 
 <details>
 <summary><strong>More install options</strong></summary>
@@ -117,7 +146,7 @@ cd documentation-manager
 ## Try this prompt
 
 ```text
-Use /documentation-manager in this repo.
+Use /documentation-manager in this repo (on fx: $documentation-manager).
 
 1) Audit docs vs code (diff-first; full-tree only if the diff is useless).
 2) AS-IS = what the code says. TO-BE = one living plan/claim per topic; mark the rest Superseded.

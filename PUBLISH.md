@@ -47,7 +47,8 @@ curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/m
 ```
 
 In Claude Code / Grok, `/documentation-manager` should appear.  
-In Codex, the pointer block is in `~/.codex/AGENTS.md` and the full skill is under `~/.agents/skills/documentation-manager/`.
+In Codex, the pointer block is in `~/.codex/AGENTS.md` and the full skill is under `~/.agents/skills/documentation-manager/`.  
+In fx, `$documentation-manager` should appear; `fx doctor skills` lists the `~/.agents/skills` copy. Do not also install the same skill into `~/.fx/skills`.
 
 ## Pre-release gate (required)
 

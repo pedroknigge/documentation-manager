@@ -4,6 +4,8 @@
 skills/documentation-manager/SKILL.md	Step 0	literal
 skills/documentation-manager/SKILL.md	feature	literal
 skills/documentation-manager/SKILL.md	AGENTS.md	literal
+skills/documentation-manager/SKILL.md	~/.fx/AGENTS.md	literal
+skills/documentation-manager/SKILL.md	standalone `CLAUDE.md`	literal
 skills/documentation-manager/SKILL.md	docs/features	literal
 skills/documentation-manager/SKILL.md	docs/plans	literal
 skills/documentation-manager/SKILL.md	bootstrap	literal
@@ -220,6 +222,9 @@ skills/documentation-manager/references/skill-discovery.md	TableHeadRenderer	lit
 skills/documentation-manager/references/skill-discovery.md	examples/**	literal
 skills/documentation-manager/references/skill-discovery.md	survey-docs.sh	literal
 skills/documentation-manager/references/skill-discovery.md	Skill-runtime scripts	literal
+skills/documentation-manager/references/skill-discovery.md	$documentation-manager	literal
+skills/documentation-manager/references/skill-discovery.md	fx doctor skills	literal
+skills/documentation-manager/references/skill-discovery.md	~/.fx/AGENTS.md	literal
 skills/documentation-manager/references/plan-template.md	Promotion	literal
 skills/documentation-manager/references/plan-template.md	Acceptance criteria	literal
 skills/documentation-manager/references/plan-template.md	Open questions	literal

@@ -12,7 +12,10 @@
 # There is no scripts/ wipe problem anymore and no per-file copy list.
 # This installer only mirrors the whole skill folder to extra agent homes
 # (Gemini / Antigravity / Grok, Codex pointer) that `npx skills add` does not
-# cover, and provides --uninstall.
+# cover, and provides --uninstall. It always writes ~/.agents/skills, which
+# fx (Vercel) reads. Detect fx via ~/.fx or `fx` on PATH; do not also copy
+# into ~/.fx/skills — duplicate skill names make $documentation-manager load
+# neither copy.
 #
 # Remote installs make ONE shallow clone, then delete it on exit. Pin a tag:
 #   DOCUMENTATION_MANAGER_REF=v2.6.0 ./install.sh
@@ -149,6 +152,10 @@ If the skill folder is missing, re-run the installer or:
 EOF
 }
 
+fx_present() {
+  command -v fx >/dev/null 2>&1 || [[ -d "${HOME}/.fx" ]]
+}
+
 installed_any=0
 removed_any=0
 
@@ -220,10 +227,23 @@ if [[ "$UNINSTALL" -eq 1 ]]; then
     removed_any=1
   fi
 else
-  # Always install here so Codex pointer + multi-agent discovery work
+  # Always install here so Codex pointer + multi-agent discovery work.
+  # fx reads this root (and project .agents/skills); it does not read
+  # ~/.claude/skills or other legacy host folders as of 0.0.21.
   path="$(install_skill_tree "${HOME}/.agents/skills")"
   green "✓ Installed for agents path     → $path"
   installed_any=1
+fi
+
+# ─── fx (Vercel) ──────────────────────────────────────────────────────────────
+# No extra copy: fx loads ~/.agents/skills. A second tree under ~/.fx/skills
+# would make $documentation-manager load neither skill.
+if fx_present; then
+  if [[ "$UNINSTALL" -eq 1 ]]; then
+    green "✓ fx reads ~/.agents/skills     → removed with the agents path above"
+  else
+    green "✓ Detected fx                   → ${HOME}/.agents/skills/${SKILL_NAME} (invoke with \$documentation-manager)"
+  fi
 fi
 
 # ─── Codex CLI pointer ────────────────────────────────────────────────────────
@@ -264,5 +284,9 @@ if [[ "$installed_any" -eq 0 ]]; then
   exit 1
 fi
 
-cyan "→ Done. Invoke with /documentation-manager"
+if fx_present; then
+  cyan "→ Done. Invoke with /documentation-manager (fx: \$documentation-manager)"
+else
+  cyan "→ Done. Invoke with /documentation-manager"
+fi
 cyan "  Update anytime by re-running this script or npx skills add. Uninstall: ./install.sh --uninstall"

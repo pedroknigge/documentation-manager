@@ -6,6 +6,12 @@ Format: keep entries scannable. Versions follow semver for the skill package (`S
 
 ## [Unreleased]
 
+## [2.6.4] — 2027-01-01
+
+### Added (fx host)
+
+- **fx (Vercel, stable 0.0.21):** install docs, adoption matrix, skill discovery, site and `llms.txt` name fx. `install.sh` still writes `~/.agents/skills`, which fx reads; it detects `~/.fx` or `fx` on PATH and reports that host. Invoke with `$documentation-manager`. The skill prefers `AGENTS.md` because fx reads `AGENTS.md` (global `~/.fx/AGENTS.md`) and does not load a standalone `CLAUDE.md`. Do not also copy the skill into `~/.fx/skills` — duplicate names make `$documentation-manager` load neither. Installer smoke covers an fx-only home.
+
 ## [2.6.3] — 2026-12-27
 
 ### Changed (audit fixes + gate performance)

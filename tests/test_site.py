@@ -62,6 +62,16 @@ class SiteTests(unittest.TestCase):
         self.assertIn("npx skills add pedroknigge/documentation-manager", self.html)
         self.assertIn("npx skills add pedroknigge/documentation-manager", self.llms)
 
+    def test_fx_host_is_documented(self) -> None:
+        for name, text in (("index.html", self.html), ("llms.txt", self.llms)):
+            self.assertIn("fx", text, f"site/{name} missing fx host")
+            self.assertIn("$documentation-manager", text, f"site/{name} missing fx invoke token")
+        self.assertIn("Install the documentation-manager Agent Skill", self.llms)
+        prompt_at = self.llms.find("Paste this prompt into the coding agent first")
+        npx_at = self.llms.find("npx skills add pedroknigge/documentation-manager")
+        self.assertGreater(prompt_at, -1, "llms.txt missing agent-prompt-first install heading")
+        self.assertGreater(npx_at, prompt_at, "llms.txt must put the agent prompt before platform commands")
+
     def test_links_and_ids_resolve(self) -> None:
         self.assertEqual(len(self.page.ids), len(set(self.page.ids)), "duplicate id")
         links = self.page.links + re.findall(r"\]\((\S+?)\)", self.llms)

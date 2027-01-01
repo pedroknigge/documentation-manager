@@ -1,16 +1,16 @@
 ---
 name: documentation-manager
 description: >
-  v2.6.3 — Use when bootstrapping, completing, updating, or auditing project
+  v2.6.4 — Use when bootstrapping, completing, updating, or auditing project
   documentation: AGENTS.md + docs/, ADRs, roadmap, plans, features, claims
   matrix, docs CI. Triggers: "document this project", "bootstrap docs",
   "sync docs", "audit docs", "docs vs code", "from zero", "new feature",
   "nueva feature", "promové el plan", "living claims", "go/no-go",
-  "production-harden", /documentation-manager.
+  "production-harden", /documentation-manager, $documentation-manager.
 license: MIT
 metadata:
   author: pedroknigge
-  version: "2.6.3"
+  version: "2.6.4"
 ---
 
 # Documentation Manager
@@ -19,7 +19,7 @@ Living project knowledge for humans and AI agents. **Code is the source of truth
 
 ## Core invariants (all modes)
 
-1. **One hub.** Prefer `AGENTS.md`; extend the existing hub (extend `CLAUDE.md` or add `AGENTS.md` and cross-link — never three competing hubs). Every generated doc links back with relative links.
+1. **One hub.** Prefer `AGENTS.md`; extend the existing hub (extend `CLAUDE.md` or add `AGENTS.md` and cross-link — never three competing hubs). fx reads `AGENTS.md` (global `~/.fx/AGENTS.md`) and does not load a standalone `CLAUDE.md`; when the only hub is `CLAUDE.md`, add or cross-link `AGENTS.md` so fx sees the same hub. Every generated doc links back with relative links.
 2. **Code wins on conflict.** Failed structural claims become Contradicted/Missing. Never invent code to match docs, and no endpoints/tables/ModuleIds/framework claims without code evidence (anti-hallucination).
 3. **Intent first** on project-level work: `integrate | audit | from-zero`, plus the `production-harden` overlay. See Step 0. Not required for pure feature/plan/sync.
 4. **Integrate-first.** The recommended tree is a **proposal**; if the repo evolved its layout, **adopt the evolved layout** — never force templates over the captain ([ADR-0002](../../docs/adr/0002-knowledge-enslavement-captain.md), modes §2). **Silent structure rewrite** of an evolved layout is forbidden; reshape requires HITL.

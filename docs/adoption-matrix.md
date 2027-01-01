@@ -4,7 +4,7 @@
 > **Purpose:** Track where this skill is (or should be) installed, and the ArkGate pairing path.  
 > **Honesty rule:** only mark **Verified** when someone ran install/validate against that target. Hypotheses stay **Candidate**.
 
-**Last updated:** 2026-12-06
+**Last updated:** 2027-01-01
 
 ## How to use
 
@@ -20,7 +20,8 @@
 | GitHub source | [pedroknigge/documentation-manager](https://github.com/pedroknigge/documentation-manager) | Verified | Skill package repo |
 | npx skills | `npx skills add pedroknigge/documentation-manager` | Candidate | Re-verify after each publish |
 | Classic install | `./install.sh` or curl main install.sh | Verified | Covered by `install-smoke.sh` |
-| Hosts | Claude Code · Grok · Codex · Cursor · Gemini CLI | Candidate | Any host that loads `SKILL.md`; Gemini via `~/.gemini/skills/` |
+| Hosts | Claude Code · Grok · Codex · Cursor · Gemini CLI · fx | Candidate | Any host that loads `SKILL.md`; Gemini via `~/.gemini/skills/`; fx via `~/.agents/skills/` (invoke `$documentation-manager`) |
+| fx (Vercel) | `npx skills add pedroknigge/documentation-manager -g -y -a fx` or `./install.sh` | Verified | Linux E2E 2027-01-01: fx 0.0.21, clean HOME, `install.sh`, `fx doctor skills` ok, `/skills list` shows `documentation-manager` (Agents · Global). `fx ask` needs model credentials. Do not also copy into `~/.fx/skills`. |
 
 ## 10× capability surface (what adopters get in v2.0)
 
