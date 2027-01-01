@@ -1,6 +1,6 @@
 # AGENTS.md — documentation-manager (skill package)
 
-**Status:** skill development repo · last updated 2026-12-27 · skill version **2.6.3**
+**Status:** skill development repo · last updated 2027-01-01 · skill version **2.6.4**
 
 ## What this folder is
 

@@ -139,5 +139,52 @@ cmp -s "$TMPDIR/codex-prefix.expected" "$FAKE_HOME/.codex/AGENTS.md" \
   || { echo "FAIL: uninstall altered leading blank lines/content of AGENTS.md"; exit 1; }
 
 echo "✓ Uninstall OK"
+
+echo "→ fx-only home (~/.fx present, no other agent homes)"
+FAKE_HOME_FX="$TMPDIR/fakehome-fx-dir"
+mkdir -p "$FAKE_HOME_FX/.fx"
+# Isolate PATH so a host CLI on the real machine cannot masquerade as this case.
+FX_DIR_OUT=$(HOME="$FAKE_HOME_FX" PATH="/usr/bin:/bin" bash "$INSTALL_SH" 2>&1) || {
+  echo "$FX_DIR_OUT"
+  echo "FAIL: fx-only (.fx) install exited non-zero"
+  exit 1
+}
+echo "$FX_DIR_OUT"
+echo "$FX_DIR_OUT" | grep -q "Detected fx" \
+  || { echo "FAIL: fx-only (.fx) install message did not mention fx"; exit 1; }
+[[ -f "$FAKE_HOME_FX/.agents/skills/documentation-manager/SKILL.md" ]] \
+  || { echo "FAIL: fx-only (.fx) missing ~/.agents/skills install"; exit 1; }
+[[ ! -e "$FAKE_HOME_FX/.fx/skills" ]] \
+  || { echo "FAIL: invented ~/.fx/skills (duplicate names break \$documentation-manager)"; exit 1; }
+[[ ! -e "$FAKE_HOME_FX/.claude" && ! -e "$FAKE_HOME_FX/.grok" && ! -e "$FAKE_HOME_FX/.gemini" && ! -e "$FAKE_HOME_FX/.codex" ]] \
+  || { echo "FAIL: fx-only (.fx) invented another agent home"; exit 1; }
+HOME="$FAKE_HOME_FX" PATH="/usr/bin:/bin" bash "$INSTALL_SH" --uninstall >/dev/null
+[[ ! -e "$FAKE_HOME_FX/.agents/skills/documentation-manager" ]] \
+  || { echo "FAIL: fx-only (.fx) skill still present after uninstall"; exit 1; }
+echo "✓ fx-only (.fx) OK"
+
+echo "→ fx-only home (fx on PATH, no ~/.fx directory)"
+FAKE_HOME_FX_PATH="$TMPDIR/fakehome-fx-path"
+FX_BIN="$TMPDIR/fx-bin"
+mkdir -p "$FAKE_HOME_FX_PATH" "$FX_BIN"
+cat > "$FX_BIN/fx" <<'EOF'
+#!/usr/bin/env bash
+echo "fx-smoke-stub"
+EOF
+chmod +x "$FX_BIN/fx"
+FX_PATH_OUT=$(HOME="$FAKE_HOME_FX_PATH" PATH="$FX_BIN:/usr/bin:/bin" bash "$INSTALL_SH" 2>&1) || {
+  echo "$FX_PATH_OUT"
+  echo "FAIL: fx-only (PATH) install exited non-zero"
+  exit 1
+}
+echo "$FX_PATH_OUT"
+echo "$FX_PATH_OUT" | grep -q "Detected fx" \
+  || { echo "FAIL: fx-only (PATH) install message did not mention fx"; exit 1; }
+[[ -f "$FAKE_HOME_FX_PATH/.agents/skills/documentation-manager/SKILL.md" ]] \
+  || { echo "FAIL: fx-only (PATH) missing ~/.agents/skills install"; exit 1; }
+[[ ! -e "$FAKE_HOME_FX_PATH/.fx" ]] \
+  || { echo "FAIL: invented ~/.fx when only fx was on PATH"; exit 1; }
+echo "✓ fx-only (PATH) OK"
+
 echo ""
 echo "✅ All smoke tests passed"

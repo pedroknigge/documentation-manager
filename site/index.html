@@ -36,7 +36,7 @@
   "name": "Documentation Manager",
   "applicationCategory": "DeveloperApplication",
   "operatingSystem": "Cross-platform",
-  "softwareVersion": "2.6.3",
+  "softwareVersion": "2.6.4",
   "description": "An Agent Skill that builds and keeps a living knowledge base next to your code: one hub, code-anchored living claims and a local CI gate.",
   "downloadUrl": "https://github.com/pedroknigge/documentation-manager",
   "license": "https://opensource.org/license/mit",
@@ -99,7 +99,7 @@
     <section class="hero" id="top">
       <div class="hero__bg" aria-hidden="true"><div class="hero__grid"></div><div class="hero__glow"></div></div>
       <div class="wrap hero__inner">
-        <a class="pill" href="https://github.com/pedroknigge/documentation-manager/blob/main/CHANGELOG.md"><span class="dot dot--blue"></span>Documentation Manager 2.6.3 is out <span class="pill__arrow" aria-hidden="true">→</span></a>
+        <a class="pill" href="https://github.com/pedroknigge/documentation-manager/blob/main/CHANGELOG.md"><span class="dot dot--blue"></span>Documentation Manager 2.6.4 is out <span class="pill__arrow" aria-hidden="true">→</span></a>
         <h1 class="hero__title"><span>Stop documenting for the archive.</span> <span class="dim">Start documenting for the agents.</span></h1>
         <p class="hero__lead">Documentation Manager is an Agent Skill that builds and keeps a living knowledge base next to your code. One hub, code-anchored claims and a local gate that fails on a critical contradiction — so agents stop inventing architecture from vibes. On demand. Not an always-on daemon.</p>
         <div class="hero__actions">
@@ -109,7 +109,7 @@
           </button>
           <a class="btn btn--outline btn--lg" href="#truth">See the truth check <span aria-hidden="true">→</span></a>
         </div>
-        <p class="hero__meta">Agent Skill for Claude Code, Grok Build, Codex, Cursor and any SKILL.md host <span>·</span> MIT licensed</p>
+        <p class="hero__meta">Agent Skill for Claude Code, Grok Build, Codex, Cursor, fx and any SKILL.md host <span>·</span> MIT licensed</p>
 
         <div class="hero-panel report-panel">
           <input class="sr-input" type="radio" name="report-view" id="view-evidence" checked>
@@ -400,18 +400,26 @@ cascade	recommend	parent=C-012	child=C-011	src/checkout.ts:12	for-review
         </div>
         <div class="start-grid">
           <ol class="steps">
-            <li><span class="step__num">01</span><div><h3>Install.</h3><p>Works with Claude Code, Grok Build, Codex, Cursor and any host that loads <code>SKILL.md</code>. <code>npx</code> and <code>install.sh</code> are order-safe.</p><div class="step-command">npx skills add pedroknigge/documentation-manager</div></div></li>
-            <li><span class="step__num">02</span><div><h3>Invoke.</h3><p>Run <code>/documentation-manager</code> in the repo, or just ask in plain language — English, Spanish or Portuguese prompts work.</p><div class="step-command">/documentation-manager</div></div></li>
+            <li><span class="step__num">01</span><div><h3>Install.</h3><p>Paste the agent prompt first, then run the platform command. Works with Claude Code, Grok Build, Codex, Cursor, fx and any host that loads <code>SKILL.md</code>. <code>npx</code> and <code>install.sh</code> are order-safe. fx reads <code>~/.agents/skills</code>.</p><div class="step-command">npx skills add pedroknigge/documentation-manager</div></div></li>
+            <li><span class="step__num">02</span><div><h3>Invoke.</h3><p>Run <code>/documentation-manager</code> in the repo, or <code>$documentation-manager</code> on fx. Plain language works too — English, Spanish or Portuguese prompts.</p><div class="step-command">/documentation-manager</div></div></li>
             <li><span class="step__num">03</span><div><h3>Audit or write.</h3><p>Ask for an audit, a plan, a feature pack or a sync. Before writing it announces Scope · Mode · Intent · Maturity · Out · Slug.</p><div class="step-command">Use /documentation-manager to audit docs vs code (diff-first)</div></div></li>
             <li><span class="step__num">04</span><div><h3>Gate.</h3><p>The GitHub Actions example and opt-in Vercel <code>buildCommand</code> both fail merge or deploy on critical Contradicted.</p><div class="step-command">bash skills/documentation-manager/scripts/audit-claims.sh .</div></div></li>
           </ol>
           <div class="card code-card">
-            <div class="card-bar"><span class="card-bar__dot"></span><span class="card-bar__title">Install · validate · gate</span><span class="tag">v2.6.3</span></div>
-            <pre tabindex="0" aria-label="Install and validate commands"><code># install for all agents the Skills CLI finds
+            <div class="card-bar"><span class="card-bar__dot"></span><span class="card-bar__title">Install · validate · gate</span><span class="tag">v2.6.4</span></div>
+            <pre tabindex="0" aria-label="Install and validate commands"><code># agent prompt first
+# Install documentation-manager from github.com/pedroknigge/documentation-manager.
+# Prefer npx skills add … -g -y. Confirm ~/.agents/skills/documentation-manager/SKILL.md.
+# On fx invoke $documentation-manager. Do not also copy into ~/.fx/skills.
+
+# macOS / Linux — Skills CLI
 npx skills add pedroknigge/documentation-manager
 
 # or global
 npx skills add pedroknigge/documentation-manager -g -y
+
+# fx (reads ~/.agents/skills)
+npx skills add pedroknigge/documentation-manager -g -y -a fx
 
 # classic installer (extra agent homes / uninstall)
 curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
@@ -458,11 +466,11 @@ bash skills/documentation-manager/scripts/audit-claims.sh .</code></pre>
         </div>
         <div class="faq">
           <div class="faq__list">
-            <details class="faq__item" name="faq" open><summary><span>What do I type?</span><span class="faq__sign" aria-hidden="true"></span></summary><p><code>/documentation-manager</code>, or phrases like “document this project”, “audit docs vs code”, “sync docs”, “new feature”, “nueva feature”, “living claims”, “go/no-go” or “production-harden”. First run announces scope, mode and intent; ambiguous project work gets one question.</p></details>
+            <details class="faq__item" name="faq" open><summary><span>What do I type?</span><span class="faq__sign" aria-hidden="true"></span></summary><p><code>/documentation-manager</code>, or <code>$documentation-manager</code> on fx, or phrases like “document this project”, “audit docs vs code”, “sync docs”, “new feature”, “nueva feature”, “living claims”, “go/no-go” or “production-harden”. First run announces scope, mode and intent; ambiguous project work gets one question. fx reads <code>AGENTS.md</code> (global <code>~/.fx/AGENTS.md</code>), not a standalone <code>CLAUDE.md</code>.</p></details>
             <details class="faq__item" name="faq"><summary><span>Is it an always-on daemon?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>No. Documentation Manager is an on-demand Agent Skill. Four loops on <code>audit-claims.sh</code> are real and you run them: parse, persist, record, cascade-recommend. Nothing watches the repo. Haken is a comment and a matrix note — not a database, not a daemon, not a graph walker.</p></details>
             <details class="faq__item" name="faq"><summary><span>What is diff-first, and what does the CI gate parse?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Audit and reconcile <em>reads</em> default to the git change set: dirty tree vs HEAD, or <code>--base REF...HEAD</code>. The merge gate is different: it parses the whole claims matrix every time so existing critical contradictions cannot hide. Never pass <code>--list-changed</code>, <code>--list-claims</code>, <code>--upsert-claims</code>, <code>--record-haken</code> or <code>--cascade-recommend</code> to CI.</p></details>
             <details class="faq__item" name="faq"><summary><span>When does the gate fail?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Only when at least one row is <code>Verdict=Contradicted</code> and <code>Severity=critical</code> → exit 1. Missing matrix → warn and exit 0. A matrix without a Severity column treats every row as normal. The truth score is advisory; the local script or CI gate is the enforcement.</p></details>
-            <details class="faq__item" name="faq"><summary><span>What is new in 2.6.3?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Audit and speed pass: the validation gate runs independent checks in parallel, the contract and link checks are single-pass, the claims CLI parses the matrix once, stack detection no longer starts Node, and <code>--live</code> CI reads clean their temp tree on failure. GitHub Actions pins are on their latest releases. Read-only claim helpers still keep valid siblings visible when the change set contains a malformed <code>@claim</code>.</p></details>
+            <details class="faq__item" name="faq"><summary><span>What is new in 2.6.4?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>fx support: install docs name Vercel’s fx agent, <code>install.sh</code> reports fx when <code>~/.fx</code> or <code>fx</code> is on PATH, and the skill prefers <code>AGENTS.md</code> because fx does not load a standalone <code>CLAUDE.md</code>. Invoke with <code>$documentation-manager</code>. GitHub Actions stays the release gate.</p></details>
             <details class="faq__item" name="faq"><summary><span>Does it edit my docs or code without asking?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>No auto-commit or auto-push. It adopts the layout you already evolved and never silently rewrites it. Default non-writes on plan and feature work: product vision, requirements and unrelated ADRs. Narrative comments are reported for review, never edited. It never invents code to satisfy a claim.</p></details>
             <details class="faq__item" name="faq"><summary><span>Which stacks and languages does it know?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>Generated content follows the repo’s dominant language; the skill body stays English. Stack detection is polyglot — Python, Go, Rust/Cargo, Node/TypeScript, Gradle and Maven roots (with a gap note when rooted at an unsupported manifest), plus monorepo hubs for workspaces and modules. A Cargo-primary repo is not mislabelled as Node.</p></details>
             <details class="faq__item" name="faq"><summary><span>How do the bridges work?</span><span class="faq__sign" aria-hidden="true"></span></summary><p>One HITL propose, never a silent auto-run. ArkGate detects <code>ark.config.json</code> and offers one scoped docs pass after a gate. vibe-proof-auditor is offered once in plan mode when code is auditable and architecture docs are weak. pstack always applies the portable bake and offers one checkpoint fold when the plugin is present. Boundaries stay separate; nothing is merged.</p></details>
@@ -486,7 +494,7 @@ bash skills/documentation-manager/scripts/audit-claims.sh .</code></pre>
             </button>
             <a class="btn btn--outline btn--lg" href="https://github.com/pedroknigge/documentation-manager#readme">Read the docs <span aria-hidden="true">→</span></a>
           </div>
-          <p class="cta-card__meta">2.6.3 <span>·</span> MIT licensed <span>·</span> On-demand Agent Skill</p>
+          <p class="cta-card__meta">2.6.4 <span>·</span> MIT licensed <span>·</span> On-demand Agent Skill</p>
         </div>
       </div>
     </section>
@@ -505,7 +513,7 @@ bash skills/documentation-manager/scripts/audit-claims.sh .</code></pre>
             <span class="brand__name">Documentation Manager</span>
           </a>
           <p>Living knowledge for codebases. Code wins on conflict.</p>
-          <span class="status"><span class="dot dot--blue"></span>2.6.3</span>
+          <span class="status"><span class="dot dot--blue"></span>2.6.4</span>
         </div>
         <div class="footer__cols">
           <div><p class="footer__title">Product</p><a href="#why">Why</a><a href="#truth">Truth check</a><a href="#claims">Living claims</a><a href="#bridges">Bridges</a></div>

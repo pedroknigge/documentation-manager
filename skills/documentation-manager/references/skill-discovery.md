@@ -6,8 +6,8 @@ How agents and humans detect that Documentation Manager is installed, current, a
 
 | Signal | Meaning |
 |--------|---------|
-| Skill path exists | e.g. `~/.agents/skills/documentation-manager/SKILL.md`, `~/.claude/skills/…`, `~/.grok/skills/…`, `~/.gemini/skills/…` (also `~/.gemini/config/skills/` and `~/.gemini/antigravity/skills/` when those parents exist) |
-| Host skill list | `npx skills list` / agent UI shows `documentation-manager` |
+| Skill path exists | e.g. `~/.agents/skills/documentation-manager/SKILL.md`, `~/.claude/skills/…`, `~/.grok/skills/…`, `~/.gemini/skills/…` (also `~/.gemini/config/skills/` and `~/.gemini/antigravity/skills/` when those parents exist). fx reads `~/.agents/skills/` and `~/.fx/skills/` (and project `.agents/skills/` / `.fx/skills/`); it does not read `~/.claude/skills/` as of 0.0.21 |
+| Host skill list | `npx skills list` / agent UI shows `documentation-manager`; on fx, `fx doctor skills` |
 | Version in frontmatter | YAML `metadata.version` or `version:` in `SKILL.md`. Glance: `description` starts with `vX.Y.Z —` (same number) |
 
 Announce when relevant:
@@ -22,10 +22,26 @@ Documentation Manager: installed | version: <x.y.z> | path: <skill dir>
 2. Compare to package source (this repo / GitHub `pedroknigge/documentation-manager` / README badge).  
 3. If local **&lt;** published: suggest reinstall — do **not** overwrite without user OK.
 
-Upgrade (user-approved). One install story since v2.6.0 — the runtime CLI lives **inside** the skill tree, so `npx` ships it and there is no scripts/ wipe:
+Upgrade (user-approved). One install story since v2.6.0 — the runtime CLI lives **inside** the skill tree, so `npx` ships it and there is no scripts/ wipe.
+
+Paste this prompt into the coding agent first:
+
+```text
+Install or upgrade documentation-manager from https://github.com/pedroknigge/documentation-manager.
+Prefer: npx skills add pedroknigge/documentation-manager -g -y
+If npx is unavailable: curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash
+Confirm ~/.agents/skills/documentation-manager/SKILL.md.
+Do not also copy the skill into ~/.fx/skills (duplicate names make $documentation-manager load neither).
+On fx, invoke $documentation-manager. fx reads AGENTS.md (global ~/.fx/AGENTS.md), not a standalone CLAUDE.md.
+```
+
+Then the platform commands:
 
 ```bash
+# macOS / Linux — Skills CLI
 npx skills add pedroknigge/documentation-manager -y
+# fx (Skills CLI can target fx; install.sh already writes ~/.agents/skills)
+npx skills add pedroknigge/documentation-manager -g -y -a fx
 # optional: mirror the same tree to extra agent homes (Gemini / Antigravity / Grok)
 ./install.sh
 # same as: curl -fsSL https://raw.githubusercontent.com/pedroknigge/documentation-manager/main/install.sh | bash

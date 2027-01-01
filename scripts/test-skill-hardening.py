@@ -792,6 +792,15 @@ def main() -> int:
     need(readme, ".gemini/skills", "README missing Gemini skills path")
     ok("Gemini / Antigravity install anchors (install.sh + honesty)")
 
+    need(disc, "$documentation-manager", "skill-discovery missing fx invoke token")
+    need(disc, "fx doctor skills", "skill-discovery missing fx doctor skills")
+    need(readme, "$documentation-manager", "README missing fx invoke token")
+    need(readme, "~/.fx/AGENTS.md", "README missing fx global AGENTS.md")
+    need(install_text, "Detected fx", "install.sh missing fx detection message")
+    need(install_text, ".fx", "install.sh missing ~/.fx detection")
+    need(skill_text, "~/.fx/AGENTS.md", "SKILL.md missing fx global AGENTS.md guidance")
+    ok("fx host anchors (README + discovery + install.sh + SKILL.md)")
+
     QC = SKILL_DIR / "references/quality-checklist.md"
     qc = read(QC)
     # ─── Polyglot stack detection anchors ──────────────────────────────────
